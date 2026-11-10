@@ -1,0 +1,485 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contacto | Filo e Lana</title>
+
+    <meta name="description"
+          content="Ponte en contacto con Filo e Lana. Estamos aquí para ayudarte con tus compras y proyectos de tejido.">
+
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- CSS principal -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- HEADER GLOBAL -->
+
+    <header class="site-header">
+        <div class="container header-inner">
+
+            <a href="index.html"
+               class="brand-wrapper"
+               style="text-decoration:none;">
+
+                <img src="assets/images/logo.jpeg"
+                     alt="Logo Filo e Lana"
+                     class="brand-logo-img">
+
+                <span class="brand-wordmark">Filo e Lana</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-btn">Inicio</a></li>
+                <li><a href="catalogo.html" class="nav-btn">Catálogo</a></li>
+                <li><a href="talleres.html" class="nav-btn">Talleres</a></li>
+                <li><a href="nosotros.html" class="nav-btn">Nosotros</a></li>
+                <li><a href="seguimiento.html" class="nav-btn">Rastrear Pedido</a></li>
+                <li><a href="contacto.html" class="nav-btn active">Contacto</a></li>
+            </ul>
+
+            <div class="header-actions">
+                <a href="catalogo.html" class="cart-toggle-btn"
+                   style="text-decoration:none;">
+                    <span>Ver catálogo</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main>
+
+        <!-- PRESENTACIÓN -->
+
+        <section class="hero-section">
+
+            <div class="container">
+
+                <div class="hero-grid">
+
+                    <div>
+
+                        <div class="kicker">
+                            Filo e Lana · Estamos para ayudarte
+                        </div>
+
+                        <h1 class="hero-title">
+                            ¡Hablemos de tus próximos proyectos!
+                        </h1>
+
+                        <p class="hero-desc">
+                            ¿Tienes alguna pregunta sobre nuestros productos,
+                            pedidos o talleres? Nos encantará escucharte.
+                            Escríbenos y estaremos encantados de ayudarte.
+                        </p>
+
+                        <a href="#formulario-contacto"
+                           class="btn-primary"
+                           style="display:inline-block; width:auto; text-decoration:none; padding:13px 24px;">
+                            Enviar un mensaje
+                        </a>
+
+                    </div>
+
+                    <div class="hero-image-wrap">
+
+                        <!-- IMAGEN LOCAL:
+                             assets/images/contacto-hero.jpg -->
+
+                        <img src="assets/images/contacto-hero.jpg"
+                             alt="Materiales y herramientas de tejido">
+
+                        <div class="hero-overlay">
+                            <strong>Filo e Lana</strong>
+                            <span>Creando juntos, puntada a puntada.</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INFORMACIÓN DE CONTACTO -->
+
+        <section class="catalog-section">
+
+            <div class="container">
+
+                <div class="section-head">
+                    <div>
+                        <div class="kicker">Información de contacto</div>
+                        <h2>¿Cómo puedes encontrarnos?</h2>
+                    </div>
+                </div>
+
+                <div class="products-grid">
+
+                    <article class="product-card">
+
+                        <div class="card-body">
+
+                            <div>
+                                <div class="card-meta">Comunicación</div>
+                                <h3 class="card-title">Teléfono</h3>
+
+                                <p class="card-desc">
+                                    Comunícate con nuestro equipo para
+                                    resolver tus dudas.
+                                </p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="price">WhatsApp</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="product-card">
+
+                        <div class="card-body">
+
+                            <div>
+                                <div class="card-meta">Ubicación</div>
+                                <h3 class="card-title">Nuestra tienda</h3>
+
+                                <p class="card-desc">
+                                    Visítanos y descubre nuestros materiales
+                                    y herramientas de tejido.
+                                </p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="price">Santo Domingo, R.D.</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="product-card">
+
+                        <div class="card-body">
+
+                            <div>
+                                <div class="card-meta">Atención</div>
+                                <h3 class="card-title">Horario</h3>
+
+                                <p class="card-desc">
+                                    Lunes a sábado.
+                                    De 10:00 a. m. a 2:00 p. m.
+                                    y de 4:30 p. m. a 8:00 p. m.
+                                </p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="price">Te esperamos</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORMULARIO DE CONTACTO -->
+
+        <section class="catalog-section" id="formulario-contacto">
+
+            <div class="container">
+
+                <div class="section-head">
+                    <div>
+                        <div class="kicker">Envíanos un mensaje</div>
+                        <h2>Estamos para escucharte</h2>
+
+                        <p style="color:var(--color-text-muted); margin-top:8px;">
+                            Completa el formulario y cuéntanos cómo podemos ayudarte.
+                        </p>
+                    </div>
+                </div>
+
+
+                <div style="
+                    max-width:750px;
+                    margin:0 auto;
+                    padding:30px;
+                    background:var(--bg-card);
+                    border:1px solid var(--border-color);
+                    border-radius:var(--radius-lg);
+                    box-shadow:var(--shadow-sm);
+                ">
+
+                    <form id="contact-form">
+
+                        <div class="form-group">
+
+                            <label for="contact-name">Nombre completo</label>
+
+                            <input
+                                type="text"
+                                id="contact-name"
+                                class="form-control"
+                                placeholder="Escribe tu nombre"
+                                required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="contact-email">Correo electrónico</label>
+
+                            <input
+                                type="email"
+                                id="contact-email"
+                                class="form-control"
+                                placeholder="ejemplo@correo.com"
+                                required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="contact-subject">Asunto</label>
+
+                            <select
+                                id="contact-subject"
+                                class="form-control"
+                                required>
+
+                                <option value="">Selecciona un asunto</option>
+                                <option value="Consulta sobre productos">Consulta sobre productos</option>
+                                <option value="Estado de mi pedido">Estado de mi pedido</option>
+                                <option value="Información sobre talleres">Información sobre talleres</option>
+                                <option value="Otro">Otro</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="contact-message">Tu mensaje</label>
+
+                            <textarea
+                                id="contact-message"
+                                class="form-control"
+                                rows="6"
+                                placeholder="Cuéntanos en qué podemos ayudarte..."
+                                required></textarea>
+
+                        </div>
+
+
+                        <button type="submit"
+                                class="btn-primary"
+                                style="padding:14px;">
+
+                            Enviar mensaje
+
+                        </button>
+
+                        <p id="contact-feedback"
+                           style="margin-top:15px; font-size:13px; color:var(--color-text-muted);">
+                        </p>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LLAMADO FINAL -->
+
+        <section style="padding:30px 0 70px;">
+
+            <div class="container">
+
+                <div style="
+                    text-align:center;
+                    padding:45px 25px;
+                    background:var(--bg-subtle);
+                    border:1px solid var(--border-color);
+                    border-radius:var(--radius-lg);
+                ">
+
+                    <h2 style="font-family:var(--font-serif);">
+                        ¡Gracias por elegir Filo e Lana!
+                    </h2>
+
+                    <p style="
+                        color:var(--color-text-muted);
+                        margin:12px auto 22px;
+                        max-width:550px;
+                    ">
+                        Cada proyecto comienza con una idea.
+                        Nosotros te ayudamos a convertirla en algo especial.
+                    </p>
+
+                    <a href="catalogo.html"
+                       class="btn-primary"
+                       style="display:inline-block; width:auto; text-decoration:none; padding:12px 24px;">
+                        Explorar catálogo
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER GLOBAL -->
+
+    <footer class="site-footer">
+
+        <div class="container">
+
+            <div class="footer-main">
+
+                <div class="footer-brand">
+
+                    <a href="index.html" class="footer-logo">
+                        <img src="assets/images/logo.jpeg" alt="Filo e Lana">
+                        <span>Filo e Lana</span>
+                    </a>
+
+                    <p class="footer-description">
+                        Un espacio para descubrir materiales,
+                        herramientas e inspiración para tus proyectos
+                        de tejido. ¡Dale vida a tus ideas con nosotros!
+                    </p>
+
+                    <p class="footer-location">
+                        <strong>República Dominicana</strong><br>
+                        Santo Domingo, D.N.
+                    </p>
+
+                    <div class="footer-socials">
+                        <!-- Sustituye estos enlaces por tus redes reales -->
+                        <a href="#" target="_blank">Instagram</a>
+                        <a href="#" target="_blank">WhatsApp</a>
+                        <a href="#" target="_blank">Facebook</a>
+                    </div>
+
+                </div>
+
+
+                <div class="footer-column">
+
+                    <h4>Explora</h4>
+
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="catalogo.html">Catálogo</a></li>
+                        <li><a href="talleres.html">Talleres</a></li>
+                        <li><a href="nosotros.html">Nosotros</a></li>
+                        <li><a href="contacto.html">Contacto</a></li>
+                    </ul>
+
+                </div>
+
+
+                <div class="footer-column">
+
+                    <h4>Atención al cliente</h4>
+
+                    <ul>
+                        <li><a href="seguimiento.html">Rastrear pedido</a></li>
+                        <li><a href="contacto.html">Ayuda y consultas</a></li>
+                        <li><a href="catalogo.html">Ver productos</a></li>
+                    </ul>
+
+                </div>
+
+
+                <div class="footer-column">
+
+                    <h4>Tu compra</h4>
+
+                    <ul>
+                        <li><a href="catalogo.html">Comprar productos</a></li>
+                        <li><a href="seguimiento.html">Estado del pedido</a></li>
+                        <li><a href="contacto.html">Contáctanos</a></li>
+                    </ul>
+
+                    <div class="footer-currency">
+                        <span>Moneda de la tienda</span>
+                        <strong>RD$ · Peso dominicano</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <p>
+                    © 2026 Filo e Lana. Todos los derechos reservados.
+                </p>
+
+                <p>
+                    Hecho con cariño para quienes crean con sus manos. 🧶
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- FORMULARIO: VALIDACIÓN VISUAL -->
+
+    <script>
+        document.getElementById("contact-form").addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const feedback = document.getElementById("contact-feedback");
+
+            feedback.textContent =
+                "El formulario está validado, pero todavía necesita conectarse a un servicio de envío para que podamos recibir tu mensaje.";
+
+        });
+    </script>
+
+</body>
+</html>
+```

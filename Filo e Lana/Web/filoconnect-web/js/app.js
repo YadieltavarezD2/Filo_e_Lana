@@ -1,0 +1,1019 @@
+/**
+ * FiloConnect - Controlador de Aplicación Web de Compra (Vanilla JS)
+ * Filo e Lana - Tienda Textil, Mercería y Kits
+ * Moneda: Pesos Dominicanos (DOP / RD$)
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Estado local en memoria
+  let currentView = 'catalogo';
+  let selectedCategory = 'todas';
+  let selectedBrand = 'todas';
+  let selectedColor = 'todos';
+  let inStockOnly = false;
+  let sortBy = 'popular';
+  let searchQuery = '';
+
+  let currentSelectedProduct = null;
+  let currentSelectedVariantId = null;
+  let currentQuantity = 1;
+
+  // Elementos principales del DOM
+  const mainContent = document.getElementById('main-content');
+  const cartDrawer = document.getElementById('cart-drawer');
+  const cartDrawerBackdrop = document.getElementById('cart-drawer-backdrop');
+  const cartBadge = document.getElementById('cart-count-badge');
+  const cartDrawerItems = document.getElementById('cart-drawer-items');
+  const cartDrawerSubtotal = document.getElementById('cart-drawer-subtotal');
+  const productModal = document.getElementById('product-modal');
+  const checkoutModal = document.getElementById('checkout-modal');
+  const toastContainer = document.getElementById('toast-container');
+
+  // Inicialización
+  initNavigation();
+  initCartListeners();
+  renderCurrentView();
+  updateCartUI();
+
+  // Toast Helper
+  window.showToast = function (message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.borderLeft = `4px solid ${type === 'success' ? '#4e6b56' : type === 'warning' ? '#E58B82' : '#5B83A8'}`;
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 3500);
+  };
+
+  // Gestión de Navegación
+  function initNavigation() {
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const view = btn.getAttribute('data-view');
+        currentView = view;
+        document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    const cartToggle = document.getElementById('cart-toggle-btn');
+    if (cartToggle) {
+      cartToggle.addEventListener('click', toggleCartDrawer);
+    }
+
+    if (cartDrawerBackdrop) {
+      cartDrawerBackdrop.addEventListener('click', toggleCartDrawer);
+    }
+  }
+
+  function toggleCartDrawer() {
+    const isOpen = cartDrawer.classList.contains('open');
+    if (isOpen) {
+      cartDrawer.classList.remove('open');
+      cartDrawerBackdrop.classList.remove('open');
+    } else {
+      cartDrawer.classList.add('open');
+      cartDrawerBackdrop.classList.add('open');
+      updateCartUI();
+    }
+  }
+
+  // Renderizar Vista Principal
+  function renderCurrentView() {
+    if (currentView === 'seguimiento') {
+      renderTrackingView();
+    } else {
+      renderCatalogView();
+    }
+  }
+
+  // =========================================================================
+  // VISTA 1: CATÁLOGO Y HERO
+  // =========================================================================
+  function renderCatalogView() {
+    const products = DB.getProducts();
+
+    // Filtros
+    let filtered = products.filter((p) => {
+      if (!p.isActive) return false;
+      if (selectedCategory !== 'todas' && p.category !== selectedCategory) return false;
+      if (selectedBrand !== 'todas' && p.brand !== selectedBrand) return false;
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const m = p.name.toLowerCase().includes(q) ||
+                  p.brand.toLowerCase().includes(q) ||
+                  p.description.toLowerCase().includes(q) ||
+                  p.variants.some((v) => v.colorName.toLowerCase().includes(q));
+        if (!m) return false;
+      }
+
+      if (inStockOnly) {
+        const totalStock = p.variants.reduce((a, b) => a + b.stock, 0);
+        if (totalStock <= 0) return false;
+      }
+
+      if (selectedColor !== 'todos') {
+        const hasColor = p.variants.some((v) => {
+          const c = v.colorName.toLowerCase();
+          if (selectedColor === 'coral') return c.includes('coral') || c.includes('salmón') || c.includes('rosa');
+          if (selectedColor === 'denim') return c.includes('pizarra') || c.includes('denim') || c.includes('azul');
+          if (selectedColor === 'sky') return c.includes('celeste') || c.includes('pastel');
+          if (selectedColor === 'linen') return c.includes('crudo') || c.includes('avena') || c.includes('blanco');
+          if (selectedColor === 'gold') return c.includes('mostaza') || c.includes('dorad');
+          return true;
+        });
+        if (!hasColor) return false;
+      }
+
+      return true;
+    });
+
+    if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+    else filtered.sort((a, b) => b.reviewsCount - a.reviewsCount);
+
+    const brands = Array.from(new Set(products.map((p) => p.brand)));
+
+    mainContent.innerHTML = `
+      <!-- Hero Banner -->
+      <section class="hero-section">
+        <div class="container">
+          <div class="hero-grid">
+            <div>
+              <div class="kicker">
+                <img src="assets/images/logo.jpeg" alt="Logo" style="width:16px; height:16px; border-radius:50%; object-fit:contain;">
+                <span>Filo e Lana · Tienda Especializada · Precios en RD$</span>
+              </div>
+              <h1 class="hero-title">Hilados nobles, patrones cuidados y el placer de tejer.</h1>
+              <p class="hero-desc">Explora nuestro catálogo en pesos dominicanos (RD$). Encuentra lanas merino, ovillos de algodón peinado, kits completos de amigurumi y herramientas con existencias en tiempo real.</p>
+              
+              <div class="search-box">
+                <input type="text" id="catalog-search" class="search-input" placeholder="Buscar lana merino, kit zorro, ganchillos..." value="${escapeHtml(searchQuery)}">
+              </div>
+
+              <div class="hero-tags">
+                <span>Colecciones:</span>
+                <button type="button" data-filter-cat="hilos-lanas">Lanas Merino</button> ·
+                <button type="button" data-filter-cat="kits-amigurumi">Kits Amigurumi</button> ·
+                <button type="button" data-filter-cat="herramientas">Ganchillos</button> ·
+                <button type="button" data-filter-cat="patrones">Patrones Guía</button>
+              </div>
+            </div>
+
+            <div class="hero-image-wrap">
+              <!-- IMAGEN LOCAL: assets/images/img/imagen principal.jpeg -->
+              <img src="assets/images/img/imagen principal.jpeg" alt="Taller Filo e Lana">
+              <div class="hero-overlay">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img src="assets/images/logo.jpeg" alt="Logo" style="width:28px; height:28px; border-radius:50%; background:#fff; padding:1px;">
+                  <div>
+                    <strong>Colección Filo e Lana</strong>
+                    <div>Fibras naturales seleccionadas</div>
+                  </div>
+                </div>
+                <span>Precios en DOP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="stat-item">
+              <h4 class="tabular-nums">+45 Colores</h4>
+              <p>Fibras puras y teñidos seleccionados</p>
+            </div>
+            <div class="stat-item">
+              <h4 class="tabular-nums">Stock en Vivo</h4>
+              <p>Existencias reales por cada tono</p>
+            </div>
+            <div class="stat-item">
+              <h4 class="tabular-nums">Envíos Nacionales</h4>
+              <p>Entrega a domicilio o retiro en tienda</p>
+            </div>
+            <div class="stat-item">
+              <h4 class="tabular-nums">Pesos Dominicanos</h4>
+              <p>Precios oficiales en RD$ (DOP)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catálogo Principal -->
+      <section id="catalogo-section" class="catalog-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="kicker">Catálogo Filo e Lana · ${filtered.length} artículos</div>
+              <h2>Materiales y Fibras Disponibles</h2>
+            </div>
+            <div>
+              <select id="sort-select" class="filter-select" style="width: auto;">
+                <option value="popular" ${sortBy === 'popular' ? 'selected' : ''}>Más Populares</option>
+                <option value="price-asc" ${sortBy === 'price-asc' ? 'selected' : ''}>Precio: Menor a Mayor</option>
+                <option value="price-desc" ${sortBy === 'price-desc' ? 'selected' : ''}>Precio: Mayor a Menor</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pestañas de Categoría -->
+          <div class="category-tabs">
+            ${[
+              { id: 'todas', label: 'Todo el Catálogo' },
+              { id: 'hilos-lanas', label: 'Hilos y Lanas' },
+              { id: 'kits-amigurumi', label: 'Kits Amigurumi' },
+              { id: 'herramientas', label: 'Herramientas y Agujas' },
+              { id: 'accesorios', label: 'Accesorios' },
+              { id: 'patrones', label: 'Patrones' }
+            ].map(cat => `
+              <button class="tab-btn ${selectedCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">
+                ${cat.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Barra de Filtros Avanzados -->
+          <div class="filters-bar">
+            <div class="filter-group">
+              <label>Marca o Colección</label>
+              <select id="filter-brand" class="filter-select">
+                <option value="todas">Todas las marcas</option>
+                ${brands.map(b => `<option value="${b}" ${selectedBrand === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label>Gama Cromática</label>
+              <select id="filter-color" class="filter-select">
+                <option value="todos" ${selectedColor === 'todos' ? 'selected' : ''}>Todos los tonos</option>
+                <option value="coral" ${selectedColor === 'coral' ? 'selected' : ''}>Coral Salmón (Logo)</option>
+                <option value="denim" ${selectedColor === 'denim' ? 'selected' : ''}>Azul Pizarra (Logo)</option>
+                <option value="sky" ${selectedColor === 'sky' ? 'selected' : ''}>Celeste Pastel (Logo)</option>
+                <option value="linen" ${selectedColor === 'linen' ? 'selected' : ''}>Crudo / Avena</option>
+                <option value="gold" ${selectedColor === 'gold' ? 'selected' : ''}>Mostaza Cálido</option>
+              </select>
+            </div>
+
+            <div class="filter-group" style="padding-top: 14px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="filter-instock" ${inStockOnly ? 'checked' : ''}>
+                <span>Solo productos disponibles</span>
+              </label>
+            </div>
+
+            <div class="filter-group" style="text-align: right; padding-top: 14px;">
+              <button id="btn-reset-filters" style="background:none; border:none; color:var(--color-secondary); font-size:12px; font-weight:600; cursor:pointer;">
+                ↺ Restablecer filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- Grilla de Productos -->
+          ${filtered.length > 0 ? `
+            <div class="products-grid">
+              ${filtered.map(p => renderProductCard(p)).join('')}
+            </div>
+          ` : `
+            <div style="text-align:center; padding: 60px 20px; background:#fff; border:1px solid var(--border-color); border-radius: var(--radius-md);">
+              <h3 style="font-size:24px;">No se encontraron artículos</h3>
+              <p style="color:var(--color-text-muted); font-size:13px; margin: 8px 0 16px;">Prueba ajustando los términos de búsqueda o eliminando los filtros activos.</p>
+              <button id="btn-empty-reset" class="btn-primary" style="width: auto; padding: 10px 20px;">Ver todo el catálogo</button>
+            </div>
+          `}
+        </div>
+      </section>
+    `;
+
+    // Listeners del Catálogo
+    const searchInput = document.getElementById('catalog-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderCatalogView();
+      });
+    }
+
+    document.querySelectorAll('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.getAttribute('data-cat');
+        renderCatalogView();
+      });
+    });
+
+    document.querySelectorAll('[data-filter-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.getAttribute('data-filter-cat');
+        renderCatalogView();
+        document.getElementById('catalogo-section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    const brandSelect = document.getElementById('filter-brand');
+    if (brandSelect) {
+      brandSelect.addEventListener('change', (e) => {
+        selectedBrand = e.target.value;
+        renderCatalogView();
+      });
+    }
+
+    const colorSelect = document.getElementById('filter-color');
+    if (colorSelect) {
+      colorSelect.addEventListener('change', (e) => {
+        selectedColor = e.target.value;
+        renderCatalogView();
+      });
+    }
+
+    const inStockCheck = document.getElementById('filter-instock');
+    if (inStockCheck) {
+      inStockCheck.addEventListener('change', (e) => {
+        inStockOnly = e.target.checked;
+        renderCatalogView();
+      });
+    }
+
+    const sortSelect = document.getElementById('sort-select');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderCatalogView();
+      });
+    }
+
+    const resetBtn = document.getElementById('btn-reset-filters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', resetAllFilters);
+    }
+
+    const emptyResetBtn = document.getElementById('btn-empty-reset');
+    if (emptyResetBtn) {
+      emptyResetBtn.addEventListener('click', resetAllFilters);
+    }
+
+    // Click en producto
+    document.querySelectorAll('[data-prod-id]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const prodId = card.getAttribute('data-prod-id');
+        openProductModal(prodId);
+      });
+    });
+  }
+
+  function resetAllFilters() {
+    searchQuery = '';
+    selectedCategory = 'todas';
+    selectedBrand = 'todas';
+    selectedColor = 'todos';
+    inStockOnly = false;
+    sortBy = 'popular';
+    renderCatalogView();
+  }
+
+  function renderProductCard(product) {
+    const totalStock = product.variants.reduce((a, b) => a + b.stock, 0);
+    const isOut = totalStock <= 0;
+
+    return `
+      <div class="product-card" data-prod-id="${product.id}">
+        <div class="card-img-wrap">
+          <!-- IMAGEN LOCAL DEL PRODUCTO -->
+          <img src="${product.primaryImage}" alt="${escapeHtml(product.name)}">
+          ${product.originalPrice ? `<span class="badge-tag">Oferta</span>` : ''}
+          ${isOut ? `<span class="badge-tag" style="background:#8b2626;">Agotado</span>` : ''}
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-meta">${product.brand} · ${product.category.replace('-', ' ')}</div>
+            <h3 class="card-title">${escapeHtml(product.name)}</h3>
+            <p class="card-desc">${escapeHtml(product.description)}</p>
+            
+            ${product.variants.length > 1 ? `
+              <div class="color-dots">
+                ${product.variants.map(v => `
+                  <span class="color-dot" style="background-color: ${v.hexColor};" title="${v.colorName} (${v.stock} uds)"></span>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="card-footer">
+            <span class="price tabular-nums">${formatearMonedaRD(product.price)}</span>
+            <span class="stock-indicator tabular-nums">
+              ${isOut ? 'Sin stock' : `${totalStock} disponibles`}
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // DETALLES DEL PRODUCTO MODAL
+  // =========================================================================
+  function openProductModal(productId) {
+    const products = DB.getProducts();
+    const product = products.find((p) => p.id === productId);
+    if (!product) return;
+
+    currentSelectedProduct = product;
+    currentSelectedVariantId = product.variants[0]?.id || null;
+    currentQuantity = 1;
+
+    updateProductModalView();
+    productModal.style.display = 'flex';
+  }
+
+  function updateProductModalView() {
+    const product = currentSelectedProduct;
+    if (!product) return;
+
+    const selectedVariant = product.variants.find((v) => v.id === currentSelectedVariantId) || product.variants[0];
+    const availableStock = selectedVariant ? selectedVariant.stock : 0;
+    const isOutOfStock = availableStock <= 0;
+
+    productModal.innerHTML = `
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="close-btn" id="close-prod-modal">&times;</button>
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr;">
+          
+          <div style="background:var(--bg-subtle); padding: 30px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="aspect-ratio: 1/1; border-radius: var(--radius-md); overflow:hidden; border:1px solid var(--border-color); background:#fff;">
+              <img src="${product.primaryImage}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div style="font-size:12px; color:var(--color-text-muted); margin-top: 16px; display:flex; align-items:center; gap:8px;">
+              <img src="assets/images/logo.jpeg" alt="Logo" style="width:22px; height:22px; border-radius:50%; object-fit:contain;">
+              <span><strong>Garantía Filo e Lana:</strong> Fibras nobles 100% trazables y empaque ecológico.</span>
+            </div>
+          </div>
+
+          <div style="padding: 30px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-meta">${product.brand} · ${product.category.replace('-', ' ')}</div>
+              <h2 style="font-size:26px; margin: 4px 0 10px;">${escapeHtml(product.name)}</h2>
+              
+              <div style="margin-bottom: 14px;">
+                <span class="price" style="font-size:28px;">${formatearMonedaRD(product.price)}</span>
+                <span style="font-size:12px; color:var(--color-primary); margin-left:8px; font-weight:600;">DOP oficial</span>
+              </div>
+
+              <p style="font-size:13px; color:var(--color-text-muted); line-height:1.5; margin-bottom: 20px;">
+                ${escapeHtml(product.description)}
+              </p>
+
+              <!-- Selector de Variantes / Colores -->
+              <div style="margin-bottom: 20px;">
+                <label style="font-size:12px; font-weight:600; display:block; margin-bottom: 8px;">
+                  Seleccionar Color / Tono: <strong>${selectedVariant ? selectedVariant.colorName : ''}</strong>
+                </label>
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px;">
+                  ${product.variants.map(v => `
+                    <button class="tab-btn ${v.id === currentSelectedVariantId ? 'active' : ''}" data-select-var="${v.id}" style="display:flex; align-items:center; gap:8px; text-align:left; font-size:11px;">
+                      <span class="color-dot" style="background:${v.hexColor};"></span>
+                      <div>
+                        <div>${v.colorName}</div>
+                        <div style="font-size:10px; opacity:0.8;">${v.stock > 0 ? `${v.stock} disponibles` : 'Agotado'}</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Ficha técnica -->
+              <div style="padding-top:14px; border-top:1px solid var(--border-color); font-size:12px; color:var(--color-text-muted);">
+                <strong>Ficha Técnica:</strong> ${product.specs.material}
+                ${product.specs.weightGrams ? ` · ${product.specs.weightGrams}g` : ''}
+                ${product.specs.lengthMeters ? ` · ${product.specs.lengthMeters}m` : ''}
+                ${product.specs.needleSize ? ` · Agujas ${product.specs.needleSize}` : ''}
+              </div>
+            </div>
+
+            <!-- Botón de compra y cantidad -->
+            <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border-color);">
+              ${isOutOfStock ? `
+                <div style="background:#fdeded; color:#8b2626; padding:12px; border-radius:var(--radius-sm); font-size:12px;">
+                  Este color se encuentra agotado temporalmente.
+                </div>
+              ` : `
+                <div style="display:flex; gap:12px; align-items:center;">
+                  <div class="qty-control">
+                    <button class="qty-btn" id="modal-qty-minus">-</button>
+                    <span class="qty-val tabular-nums" id="modal-qty-val">${currentQuantity}</span>
+                    <button class="qty-btn" id="modal-qty-plus">+</button>
+                  </div>
+                  <button class="btn-primary" id="btn-add-modal-cart">
+                    Añadir a la Cesta — ${formatearMonedaRD(product.price * currentQuantity)}
+                  </button>
+                </div>
+                <div style="font-size:11px; color:var(--color-text-muted); text-align:center; margin-top:8px;">
+                  Disponibles en almacén: ${availableStock} unidades
+                </div>
+              `}
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    `;
+
+    document.getElementById('close-prod-modal').addEventListener('click', () => {
+      productModal.style.display = 'none';
+    });
+
+    document.querySelectorAll('[data-select-var]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSelectedVariantId = btn.getAttribute('data-select-var');
+        currentQuantity = 1;
+        updateProductModalView();
+      });
+    });
+
+    const minusBtn = document.getElementById('modal-qty-minus');
+    const plusBtn = document.getElementById('modal-qty-plus');
+    if (minusBtn && plusBtn) {
+      minusBtn.addEventListener('click', () => {
+        if (currentQuantity > 1) {
+          currentQuantity--;
+          updateProductModalView();
+        }
+      });
+      plusBtn.addEventListener('click', () => {
+        if (currentQuantity < availableStock) {
+          currentQuantity++;
+          updateProductModalView();
+        }
+      });
+    }
+
+    const addBtn = document.getElementById('btn-add-modal-cart');
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        addToCart(product, selectedVariant, currentQuantity);
+        productModal.style.display = 'none';
+        toggleCartDrawer();
+      });
+    }
+  }
+
+  if (productModal) {
+    productModal.addEventListener('click', () => {
+      productModal.style.display = 'none';
+    });
+  }
+
+  // =========================================================================
+  // CESTA DE COMPRAS
+  // =========================================================================
+  function initCartListeners() {
+    const checkoutBtn = document.getElementById('btn-checkout-drawer');
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', () => {
+        toggleCartDrawer();
+        openCheckoutModal();
+      });
+    }
+  }
+
+  function addToCart(product, variant, qty) {
+    let cart = DB.getCart();
+    const existing = cart.find((i) => i.variantId === variant.id);
+
+    if (existing) {
+      const newQty = existing.quantity + qty;
+      if (newQty > variant.stock) {
+        showToast(`Stock insuficiente. Solo quedan ${variant.stock} unidades.`, 'warning');
+        return;
+      }
+      existing.quantity = newQty;
+    } else {
+      cart.push({
+        productId: product.id,
+        variantId: variant.id,
+        productName: product.name,
+        variantColorName: variant.colorName,
+        unitPrice: product.price,
+        quantity: qty,
+        maxStock: variant.stock,
+        image: product.primaryImage
+      });
+    }
+
+    DB.saveCart(cart);
+    updateCartUI();
+    showToast(`Añadido: ${product.name} (${variant.colorName})`, 'success');
+  }
+
+  function updateCartUI() {
+    const cart = DB.getCart();
+    const totalCount = cart.reduce((a, b) => a + b.quantity, 0);
+    const subtotal = cart.reduce((a, b) => a + (b.unitPrice * b.quantity), 0);
+
+    if (cartBadge) {
+      cartBadge.textContent = totalCount;
+    }
+
+    if (cartDrawerSubtotal) {
+      cartDrawerSubtotal.textContent = formatearMonedaRD(subtotal);
+    }
+
+    if (cartDrawerItems) {
+      if (cart.length === 0) {
+        cartDrawerItems.innerHTML = `
+          <div style="text-align:center; padding: 50px 20px; color:var(--color-text-muted);">
+            <p style="font-size:16px; font-weight:600; color:var(--color-text-main); margin-bottom:8px;">Tu cesta está vacía</p>
+            <p style="font-size:12px;">Agrega lanas o kits para iniciar tu proyecto.</p>
+          </div>
+        `;
+        const chk = document.getElementById('btn-checkout-drawer');
+        if (chk) chk.disabled = true;
+      } else {
+        const chk = document.getElementById('btn-checkout-drawer');
+        if (chk) chk.disabled = false;
+
+        cartDrawerItems.innerHTML = cart.map(item => `
+          <div class="cart-item-row">
+            <img src="${item.image}" alt="${item.productName}" class="cart-item-img">
+            <div class="cart-item-info">
+              <div>
+                <div style="font-size:12px; font-weight:600; color:var(--color-text-main);">${escapeHtml(item.productName)}</div>
+                <div style="font-size:11px; color:var(--color-text-muted);">Tono: ${escapeHtml(item.variantColorName)}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                <div class="qty-control">
+                  <button class="qty-btn" data-cart-minus="${item.variantId}">-</button>
+                  <span class="qty-val tabular-nums">${item.quantity}</span>
+                  <button class="qty-btn" data-cart-plus="${item.variantId}">+</button>
+                </div>
+                <span style="font-weight:700; font-size:13px;" class="tabular-nums">${formatearMonedaRD(item.unitPrice * item.quantity)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('[data-cart-minus]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const vId = btn.getAttribute('data-cart-minus');
+            updateCartItemQty(vId, -1);
+          });
+        });
+
+        document.querySelectorAll('[data-cart-plus]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const vId = btn.getAttribute('data-cart-plus');
+            updateCartItemQty(vId, 1);
+          });
+        });
+      }
+    }
+  }
+
+  function updateCartItemQty(variantId, delta) {
+    let cart = DB.getCart();
+    const item = cart.find(i => i.variantId === variantId);
+    if (!item) return;
+
+    item.quantity += delta;
+    if (item.quantity <= 0) {
+      cart = cart.filter(i => i.variantId !== variantId);
+    } else if (item.quantity > item.maxStock) {
+      showToast(`No puedes superar las existencias disponibles (${item.maxStock} uds).`, 'warning');
+      item.quantity = item.maxStock;
+    }
+
+    DB.saveCart(cart);
+    updateCartUI();
+  }
+
+  // =========================================================================
+  // TRAMITACIÓN DE PEDIDOS (CHECKOUT)
+  // =========================================================================
+  function openCheckoutModal() {
+    const cart = DB.getCart();
+    if (cart.length === 0) return;
+
+    const subtotal = cart.reduce((a, b) => a + (b.unitPrice * b.quantity), 0);
+
+    checkoutModal.innerHTML = `
+      <div class="modal-content" style="max-width: 600px; padding: 24px;" onclick="event.stopPropagation()">
+        <button class="close-btn" id="close-checkout-modal">&times;</button>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+          <img src="assets/images/logo.jpeg" alt="Logo" style="width:32px; height:32px; border-radius:50%; object-fit:contain;">
+          <h2 style="font-size:24px;">Finalizar Pedido</h2>
+        </div>
+        <p style="font-size:12px; color:var(--color-text-muted); margin-bottom: 20px;">
+          Precios en Pesos Dominicanos (RD$) y confirmación directa con la tienda.
+        </p>
+
+        <form id="checkout-form">
+          <div class="form-group">
+            <label>Nombre y Apellidos *</label>
+            <input type="text" id="cust-name" class="form-control" required placeholder="Ej. Mariana Silva">
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label>Teléfono (WhatsApp) *</label>
+              <input type="tel" id="cust-phone" class="form-control" required placeholder="(809) 000-0000">
+            </div>
+            <div class="form-group">
+              <label>Correo Electrónico *</label>
+              <input type="email" id="cust-email" class="form-control" required placeholder="correo@ejemplo.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Modalidad de Entrega</label>
+            <select id="cust-delivery" class="form-control">
+              <option value="retiro_tienda">Retiro en Tienda Filo e Lana - ¡Gratis!</option>
+              <option value="envio_nacional">Envío Nacional a Domicilio (+RD$ 250.00)</option>
+            </select>
+          </div>
+
+          <div id="shipping-address-box" style="display:none; background:var(--bg-subtle); padding:12px; border-radius:var(--radius-sm); margin-bottom:16px;">
+            <label style="font-size:12px; font-weight:600;">Dirección de Envío:</label>
+            <input type="text" id="cust-address" class="form-control" style="margin-top:6px;" placeholder="Calle, número de casa/apto y sector">
+            <input type="text" id="cust-city" class="form-control" style="margin-top:6px;" placeholder="Ciudad / Provincia (Ej. Santo Domingo)">
+          </div>
+
+          <div class="form-group">
+            <label>Forma de Pago</label>
+            <select id="cust-payment" class="form-control">
+              <option value="transferencia">Transferencia Bancaria (Banco Popular, Banreservas, BHD)</option>
+              <option value="pago_movil">Pago Móvil / Depósito</option>
+              <option value="efectivo_tienda">Pago en Tienda al Retirar</option>
+            </select>
+          </div>
+
+          <div style="background:var(--bg-subtle); padding:14px; border-radius:var(--radius-sm); margin-bottom: 20px; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span>Subtotal Cesta:</span>
+              <strong class="tabular-nums">${formatearMonedaRD(subtotal)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span>Gastos de Entrega:</span>
+              <span id="delivery-fee-label">Gratis</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:700; border-top:1px solid var(--border-color); padding-top:6px; margin-top:6px;">
+              <span>Total Pedido:</span>
+              <span id="total-order-label" class="tabular-nums" style="color:var(--color-secondary);">${formatearMonedaRD(subtotal)}</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="padding:14px;">Confirmar Pedido</button>
+        </form>
+      </div>
+    `;
+
+    checkoutModal.style.display = 'flex';
+
+    document.getElementById('close-checkout-modal').addEventListener('click', () => {
+      checkoutModal.style.display = 'none';
+    });
+
+    const deliverySelect = document.getElementById('cust-delivery');
+    const shippingBox = document.getElementById('shipping-address-box');
+    const deliveryFeeLabel = document.getElementById('delivery-fee-label');
+    const totalOrderLabel = document.getElementById('total-order-label');
+
+    deliverySelect.addEventListener('change', () => {
+      const isShip = deliverySelect.value === 'envio_nacional';
+      shippingBox.style.display = isShip ? 'block' : 'none';
+      const fee = isShip ? 250.00 : 0;
+      deliveryFeeLabel.textContent = isShip ? formatearMonedaRD(250) : 'Gratis';
+      totalOrderLabel.textContent = formatearMonedaRD(subtotal + fee);
+    });
+
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const email = document.getElementById('cust-email').value.trim();
+      const delivery = deliverySelect.value;
+      const payment = document.getElementById('cust-payment').value;
+      const address = document.getElementById('cust-address')?.value.trim() || '';
+      const city = document.getElementById('cust-city')?.value.trim() || 'Santo Domingo';
+
+      const orderId = 'FILO-' + Math.floor(1000 + Math.random() * 9000);
+      const fee = delivery === 'envio_nacional' ? 250.00 : 0;
+      const total = subtotal + fee;
+
+      const newOrder = {
+        id: orderId,
+        customerName: name,
+        customerEmail: email,
+        customerPhone: phone,
+        deliveryType: delivery,
+        shippingAddress: delivery === 'envio_nacional' ? { street: address, city } : null,
+        paymentMethod: payment,
+        items: [...cart],
+        subtotal,
+        shippingFee: fee,
+        total,
+        status: 'pendiente',
+        createdAt: new Date().toISOString(),
+        timeline: [
+          { status: 'pendiente', timestamp: new Date().toISOString(), note: 'Pedido recibido a través del catálogo web.' }
+        ]
+      };
+
+      // Disminuir existencias de inventario
+      let products = DB.getProducts();
+      cart.forEach((it) => {
+        const prod = products.find(p => p.id === it.productId);
+        if (prod) {
+          const v = prod.variants.find(vr => vr.id === it.variantId);
+          if (v) {
+            v.stock = Math.max(0, v.stock - it.quantity);
+          }
+        }
+      });
+      DB.saveProducts(products);
+
+      let orders = DB.getOrders();
+      orders.unshift(newOrder);
+      DB.saveOrders(orders);
+
+      DB.saveCart([]);
+      updateCartUI();
+
+      showOrderSuccess(newOrder);
+    });
+  }
+
+  function showOrderSuccess(order) {
+    const waText = encodeURIComponent(
+      `¡Hola Filo e Lana! He registrado el pedido *${order.id}* por un total de ${formatearMonedaRD(order.total)}. Cliente: ${order.customerName}. Quedo a la espera de confirmación.`
+    );
+
+    checkoutModal.innerHTML = `
+      <div class="modal-content" style="max-width: 520px; padding: 32px; text-align:center;" onclick="event.stopPropagation()">
+        <img src="assets/images/logo.jpeg" alt="Logo" style="width:60px; height:60px; border-radius:50%; margin:0 auto 12px; object-fit:contain; border:2px solid var(--border-color); padding:2px;">
+        <h2 style="font-size:26px;">¡Pedido Recibido con Éxito!</h2>
+        <p style="font-size:14px; color:var(--color-text-muted); margin: 6px 0 16px;">
+          Identificador de pedido: <strong style="color:var(--color-secondary); font-family:var(--font-sans);">${order.id}</strong>
+        </p>
+
+        <div style="background:var(--bg-subtle); padding:16px; border-radius:var(--radius-sm); text-align:left; font-size:12px; margin-bottom:20px;">
+          <div><strong>Cliente:</strong> ${order.customerName}</div>
+          <div><strong>Modalidad:</strong> ${order.deliveryType === 'retiro_tienda' ? 'Retiro en tienda Filo e Lana' : 'Envío a domicilio'}</div>
+          <div><strong>Total:</strong> ${formatearMonedaRD(order.total)}</div>
+        </div>
+
+        <a href="https://wa.me/18090000000?text=${waText}" target="_blank" class="btn-primary" style="display:block; text-align:center; text-decoration:none; margin-bottom: 10px; background:#25D366;">
+          Confirmar Pedido por WhatsApp
+        </a>
+
+        <button class="tab-btn" id="btn-track-success" style="width:100%; padding:10px;">
+          Ver Seguimiento en Vivo
+        </button>
+      </div>
+    `;
+
+    document.getElementById('btn-track-success').addEventListener('click', () => {
+      checkoutModal.style.display = 'none';
+      currentView = 'seguimiento';
+      renderCurrentView();
+    });
+  }
+
+  // =========================================================================
+  // VISTA 2: SEGUIMIENTO DE PEDIDOS
+  // =========================================================================
+  function renderTrackingView() {
+    const orders = DB.getOrders();
+    const demoOrder = orders[0] || null;
+
+    mainContent.innerHTML = `
+      <section style="padding: 50px 0;">
+        <div class="container" style="max-width: 800px;">
+          <div style="text-align:center; margin-bottom: 30px;">
+            <div class="kicker">Servicio al Cliente · Consulta en Tiempo Real</div>
+            <h2>Seguimiento de tu Pedido</h2>
+            <p style="color:var(--color-text-muted); font-size:14px; margin-top:6px;">
+              Ingresa tu código de pedido (ej. <strong>FILO-1042</strong>) o tu teléfono de compra.
+            </p>
+
+            <div style="display:flex; gap:8px; max-width:400px; margin: 20px auto 10px;">
+              <input type="text" id="track-search-input" class="form-control" placeholder="Ej: FILO-1042">
+              <button class="btn-secondary" id="btn-search-track" style="width:auto; padding:0 20px;">Buscar</button>
+            </div>
+
+            <div style="font-size:12px; color:var(--color-text-muted);">
+              Pedidos de prueba: 
+              ${orders.slice(0, 3).map(o => `
+                <button type="button" class="tab-btn" data-track-id="${o.id}" style="padding:2px 8px; margin:0 2px;">
+                  #${o.id}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="track-result-container">
+            ${demoOrder ? renderTrackingDetails(demoOrder) : ''}
+          </div>
+        </div>
+      </section>
+    `;
+
+    document.getElementById('btn-search-track').addEventListener('click', () => {
+      const q = document.getElementById('track-search-input').value.trim().toUpperCase();
+      const ord = orders.find(o => o.id === q || o.customerPhone.includes(q));
+      const res = document.getElementById('track-result-container');
+      if (ord) {
+        res.innerHTML = renderTrackingDetails(ord);
+      } else {
+        res.innerHTML = `
+          <div style="text-align:center; padding:40px; background:#fff; border:1px solid var(--border-color); border-radius:var(--radius-md);">
+            <p style="font-size:16px; font-weight:600;">No se encontró ningún pedido</p>
+            <p style="font-size:12px; color:var(--color-text-muted); margin-top:4px;">Verifica el formato del código.</p>
+          </div>
+        `;
+      }
+    });
+
+    document.querySelectorAll('[data-track-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-track-id');
+        const ord = orders.find(o => o.id === id);
+        if (ord) {
+          document.getElementById('track-result-container').innerHTML = renderTrackingDetails(ord);
+        }
+      });
+    });
+  }
+
+  function renderTrackingDetails(order) {
+    const statuses = ['pendiente', 'confirmado', 'en_preparacion', 'listo_retiro', 'entregado'];
+    const currentIdx = Math.max(0, statuses.indexOf(order.status));
+
+    return `
+      <div style="background:#fff; border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:30px; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:16px; margin-bottom:20px;">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; color:var(--color-primary); font-weight:600;">Pedido Registrado</div>
+            <h3 style="font-size:24px; color:var(--color-secondary);">#${order.id}</h3>
+            <div style="font-size:12px; color:var(--color-text-muted);">${order.customerName} · ${order.deliveryType === 'retiro_tienda' ? 'Retiro en Tienda' : 'Envío Nacional'}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--color-text-muted);">Total (DOP):</div>
+            <div style="font-size:22px; font-weight:700;">${formatearMonedaRD(order.total)}</div>
+          </div>
+        </div>
+
+        <!-- Barra de Progreso -->
+        <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; text-align:center; margin-bottom: 30px;">
+          ${[
+            { id: 'pendiente', label: 'Recibido' },
+            { id: 'confirmado', label: 'Confirmado' },
+            { id: 'en_preparacion', label: 'En Preparación' },
+            { id: 'listo_retiro', label: 'Listo / Enviado' },
+            { id: 'entregado', label: 'Entregado' }
+          ].map((st, i) => `
+            <div>
+              <div style="width:28px; height:28px; border-radius:50%; margin: 0 auto 6px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; ${
+                i <= currentIdx ? 'background:var(--color-secondary); color:#fff;' : 'background:#eee; color:#888;'
+              }">
+                ${i + 1}
+              </div>
+              <div style="font-size:11px; font-weight:600; color:${i === currentIdx ? 'var(--color-secondary)' : 'var(--color-text-main)'};">${st.label}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Lista de Artículos -->
+        <div style="border-top:1px solid var(--border-color); padding-top:16px;">
+          <h4 style="font-size:14px; margin-bottom:10px;">Artículos Solicitados:</h4>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${order.items.map(it => `
+              <div style="display:flex; justify-content:space-between; font-size:12px; background:var(--bg-subtle); padding:10px; border-radius:var(--radius-sm);">
+                <span>${it.productName} (${it.variantColorName}) x${it.quantity}</span>
+                <strong>${formatearMonedaRD(it.unitPrice * it.quantity)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Historial -->
+        <div style="margin-top:20px; font-size:12px; color:var(--color-text-muted);">
+          <strong>Historial de eventos:</strong>
+          <ul style="margin-top:6px; padding-left:18px;">
+            ${order.timeline.map(e => `
+              <li>${new Date(e.timestamp).toLocaleDateString('es-DO')} - ${e.note}</li>
+            `).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+});
+

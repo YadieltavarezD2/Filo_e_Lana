@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  
+  /* Paleta Extraída del Logo Filo e Lana */
+  --color-primary: #5B83A8;
+  --color-primary-dark: #476C8E;
+  --color-primary-light: #A3CEE8;
+  --color-secondary: #E58B82;
+  --color-secondary-dark: #D46E65;
+  --color-secondary-soft: #FCECE9;
+  --color-surface-bg: #F9FBFC;
+  --color-surface-card: #FFFFFF;
+  --color-border-subtle: #DDE7F0;
+  --color-text-main: #1E2C3A;
+  --color-text-muted: #5A6E82;
+}
+
+:root {
+  --color-primary: #5B83A8;
+  --color-primary-dark: #476C8E;
+  --color-primary-light: #A3CEE8;
+  --color-secondary: #E58B82;
+  --color-secondary-dark: #D46E65;
+  --color-secondary-soft: #FCECE9;
+  --color-background: #F9FBFC;
+  --color-surface: #FFFFFF;
+  --color-border: #DDE7F0;
+  --color-text: #1E2C3A;
+  --color-text-secondary: #5A6E82;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F9FBFC;
+  color: #1E2C3A;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

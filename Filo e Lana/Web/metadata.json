@@ -1,0 +1,6 @@
+{
+  "name": "FiloConnect - Filo e Lana",
+  "description": "Sistema web de comercio electrónico y gestión de inventario para Filo e Lana. Catálogo digital, filtros avanzados, pedidos, control de stock y talleres.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
