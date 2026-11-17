@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi cuenta | Filo e Lana</title>
+
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Archivo CSS -->
+    <link rel="stylesheet" href="../css/Mi_Cuenta.css">
+</head>
+
+<body>
+
+<div class="account-container">
+
+    <!-- ENCABEZADO -->
+    <header class="account-header">
+        <div class="header-logo">
+            <a href="index.html">Filo <span>e</span> Lana</a>
+        </div>
+
+        <div class="header-right">
+            <a href="index.html">
+                <i class="fas fa-store"></i>
+                Volver a la tienda
+            </a>
+        </div>
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="account-layout">
+
+        <!-- MENÚ LATERAL -->
+        <aside class="account-sidebar">
+
+            <div class="profile-summary">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <h3>Mi cuenta</h3>
+                <p>Bienvenido a Filo e Lana</p>
+            </div>
+
+            <nav class="account-menu">
+
+                <button class="menu-item active"
+                        type="button"
+                        onclick="mostrarSeccion('personal', this)">
+                    <i class="fas fa-user"></i>
+                    <span>Información personal</span>
+                </button>
+
+                <button class="menu-item"
+                        type="button"
+                        onclick="mostrarSeccion('seguridad', this)">
+                    <i class="fas fa-lock"></i>
+                    <span>Seguridad</span>
+                </button>
+
+                <button class="menu-item"
+                        type="button"
+                        onclick="mostrarSeccion('direcciones', this)">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Mis direcciones</span>
+                </button>
+
+                <button class="menu-item"
+                        type="button"
+                        onclick="mostrarSeccion('carrito', this)">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Mi carrito</span>
+                </button>
+
+                <button class="menu-item"
+                        type="button"
+                        onclick="mostrarSeccion('pedidos', this)">
+                    <i class="fas fa-box"></i>
+                    <span>Mis pedidos</span>
+                </button>
+
+                <button class="menu-item"
+                        type="button"
+                        onclick="mostrarSeccion('pagos', this)">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Métodos de pago</span>
+                </button>
+
+                <button class="menu-item logout-item"
+                        type="button"
+                        onclick="cerrarSesion()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar sesión</span>
+                </button>
+
+            </nav>
+        </aside>
+
+
+        <!-- ÁREA DE SECCIONES -->
+        <div class="account-content">
+
+
+            <!-- 1. INFORMACIÓN PERSONAL -->
+            <section id="personal" class="account-section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Información personal</h2>
+                        <p>Consulta y actualiza los datos de tu cuenta.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+
+                    <form id="formPersonal">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="nombre">Nombre</label>
+                                <input type="text" id="nombre"
+                                       placeholder="Tu nombre"
+                                       value="María"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="apellido">Apellido</label>
+                                <input type="text" id="apellido"
+                                       placeholder="Tu apellido"
+                                       value="Cliente"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correo">Correo electrónico</label>
+                                <input type="email" id="correo"
+                                       placeholder="correo@ejemplo.com"
+                                       value="maria@email.com"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telefono">Número de teléfono</label>
+                                <input type="tel" id="telefono"
+                                       placeholder="809-000-0000"
+                                       value="809-000-0000"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            Guardar cambios
+                        </button>
+
+                    </form>
+
+                </div>
+            </section>
+
+
+
+            <!-- 2. SEGURIDAD -->
+            <section id="seguridad" class="account-section"
+                     style="display: none;">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Seguridad</h2>
+                        <p>Mantén tu cuenta protegida actualizando tu contraseña.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+
+                    <form id="formSeguridad">
+
+                        <div class="form-group">
+                            <label for="contrasenaActual">
+                                Contraseña actual
+                            </label>
+
+                            <input type="password"
+                                   id="contrasenaActual"
+                                   placeholder="Introduce tu contraseña actual"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nuevaContrasena">
+                                Nueva contraseña
+                            </label>
+
+                            <input type="password"
+                                   id="nuevaContrasena"
+                                   placeholder="Introduce tu nueva contraseña"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="repetirContrasena">
+                                Repetir nueva contraseña
+                            </label>
+
+                            <input type="password"
+                                   id="repetirContrasena"
+                                   placeholder="Confirma tu nueva contraseña"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            Actualizar contraseña
+                        </button>
+
+                    </form>
+
+                </div>
+            </section>
+
+
+
+            <!-- 3. MIS DIRECCIONES -->
+            <section id="direcciones" class="account-section"
+                     style="display: none;">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Mis direcciones</h2>
+                        <p>Administra los datos para recibir tus pedidos.</p>
+                    </div>
+
+                    <button class="btn-primary"
+                            type="button"
+                            id="btnAgregarDireccion"
+                            onclick="abrirFormularioDireccion()">
+                        <i class="fas fa-plus"></i>
+                        Agregar dirección
+                    </button>
+                </div>
+
+                <!-- LISTA DE DIRECCIONES -->
+                <div id="listaDirecciones">
+
+                    <div class="address-card">
+
+                        <div class="address-info">
+
+                            <span class="address-tag">
+                                Dirección principal
+                            </span>
+
+                            <h3>María Cliente</h3>
+
+                            <p>
+                                <i class="fas fa-phone"></i>
+                                809-000-0000
+                            </p>
+
+                            <p>
+                                <i class="fas fa-map-marker-alt"></i>
+                                Santo Domingo, Distrito Nacional
+                            </p>
+
+                            <p>
+                                <i class="fas fa-truck"></i>
+                                Empresa de transporte: Pendiente de configurar
+                            </p>
+
+                        </div>
+
+                        <div class="address-actions">
+                            <button class="btn-edit"
+                                    type="button"
+                                    onclick="editarDireccion()">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+
+                            <button class="btn-delete"
+                                    type="button"
+                                    onclick="eliminarDireccion()">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORMULARIO DE DIRECCIÓN -->
+                <div class="address-form-container"
+                     id="formularioDireccion"
+                     style="display: none;">
+
+                    <h3 id="tituloFormulario">
+                        Agregar dirección
+                    </h3>
+
+                    <form id="formDireccion">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="nombreDestinatario">
+                                    Nombre del destinatario
+                                </label>
+
+                                <input type="text"
+                                       id="nombreDestinatario"
+                                       placeholder="Nombre completo"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telefonoDestinatario">
+                                    Número de teléfono
+                                </label>
+
+                                <input type="tel"
+                                       id="telefonoDestinatario"
+                                       placeholder="809-000-0000"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="provincia">Provincia</label>
+
+                                <input type="text"
+                                       id="provincia"
+                                       placeholder="Ej. Santo Domingo"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="municipio">Municipio</label>
+
+                                <input type="text"
+                                       id="municipio"
+                                       placeholder="Ej. Santo Domingo Este"
+                                       required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="empresaTransporte">
+                                    Empresa de transporte
+                                </label>
+
+                                <select id="empresaTransporte" required>
+                                    <option value="">
+                                        Selecciona una empresa
+                                    </option>
+
+                                    <option value="Caribe Tours">
+                                        Caribe Tours
+                                    </option>
+
+                                    <option value="Metro">
+                                        Metro
+                                    </option>
+
+                                    <option value="Expreso Bávaro">
+                                        Expreso Bávaro
+                                    </option>
+
+                                    <option value="Otra">
+                                        Otra
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sucursalDestino">
+                                    Sucursal de destino
+                                </label>
+
+                                <input type="text"
+                                       id="sucursalDestino"
+                                       placeholder="Nombre de la sucursal"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        <div class="form-buttons">
+
+                            <button type="submit" class="btn-primary">
+                                Guardar dirección
+                            </button>
+
+                            <button type="button"
+                                    class="btn-cancelar"
+                                    onclick="cancelarDireccion()">
+                                Cancelar
+                            </button>
+
+                        </div>
+
+                    </form>
+                </div>
+
+            </section>
+
+
+
+            <!-- 4. MI CARRITO -->
+            <section id="carrito" class="account-section"
+                     style="display: none;">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Mi carrito</h2>
+                        <p>Revisa los productos que deseas comprar.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+
+                    <div id="listaCarrito">
+
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3>Tu carrito está vacío</h3>
+                            <p>
+                                Explora nuestra tienda y encuentra
+                                tus productos favoritos.
+                            </p>
+
+                            <a href="index.html" class="btn-primary">
+                                Ir a la tienda
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <div class="cart-summary" id="resumenCarrito"
+                         style="display: none;">
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong id="subtotalCarrito">RD$ 0.00</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Envío</span>
+                            <strong>Por confirmar</strong>
+                        </div>
+
+                        <div class="summary-row total-row">
+                            <span>Total</span>
+                            <strong id="totalCarrito">RD$ 0.00</strong>
+                        </div>
+
+                        <button type="button" class="btn-primary"
+                                onclick="irAlPago()">
+                            Continuar con la compra
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- 5. MIS PEDIDOS -->
+            <section id="pedidos" class="account-section"
+                     style="display: none;">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Mis pedidos</h2>
+                        <p>Consulta el estado y los detalles de tus compras.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+
+                    <div id="listaPedidos">
+
+                        <div class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <h3>Aún no tienes pedidos</h3>
+                            <p>
+                                Cuando realices una compra,
+                                podrás consultar aquí su información.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- 6. MÉTODOS DE PAGO -->
+            <section id="pagos" class="account-section"
+                     style="display: none;">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Métodos de pago</h2>
+                        <p>Consulta las opciones disponibles para pagar tus pedidos.</p>
+                    </div>
+                </div>
+
+                <div class="payment-grid">
+
+                    <div class="payment-card">
+
+                        <div class="payment-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+
+                        <h3>Transferencia bancaria</h3>
+
+                        <p>
+                            Puedes realizar el pago mediante
+                            transferencia bancaria.
+                        </p>
+
+                        <div class="bank-details">
+                            <p><strong>Banco:</strong> Nombre del banco</p>
+                            <p><strong>Beneficiario:</strong> Filo e Lana</p>
+                            <p><strong>Cuenta:</strong> XXXX-XXXX-XXXX</p>
+                            <p><strong>Tipo:</strong> Ahorros</p>
+                        </div>
+
+                        <span class="payment-status">
+                            Disponible
+                        </span>
+
+                    </div>
+
+
+                    <div class="payment-card">
+
+                        <div class="payment-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+
+                        <h3>Otros métodos de pago</h3>
+
+                        <p>
+                            Las opciones adicionales de pago
+                            dependerán de las modalidades habilitadas
+                            por Filo e Lana.
+                        </p>
+
+                        <span class="payment-status">
+                            Por confirmar
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="content-card payment-history">
+
+                    <h3>Historial de pagos</h3>
+
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>
+                            Todavía no tienes pagos registrados.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="account-footer">
+        <p>© 2026 Filo e Lana. Todos los derechos reservados.</p>
+    </footer>
+
+</div>
+
+
+<!-- NAVEGACIÓN ENTRE SECCIONES -->
+<script>
+    function mostrarSeccion(id, boton) {
+
+        // Ocultar todas las secciones
+        document.querySelectorAll(".account-section").forEach(seccion => {
+            seccion.style.display = "none";
+        });
+
+        // Quitar estado activo de todos los botones
+        document.querySelectorAll(".menu-item").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        // Mostrar sección seleccionada
+        const seccionSeleccionada = document.getElementById(id);
+
+        if (seccionSeleccionada) {
+            seccionSeleccionada.style.display = "block";
+        }
+
+        // Activar botón seleccionado
+        if (boton) {
+            boton.classList.add("active");
+        }
+    }
+
+    // Mostrar información personal al entrar
+    document.addEventListener("DOMContentLoaded", function() {
+        mostrarSeccion(
+            "personal",
+            document.querySelector('[data-section="personal"]') ||
+            document.querySelector(".menu-item")
+        );
+    });
+
+    // Cerrar sesión (demostración)
+    function cerrarSesion() {
+        const confirmar = confirm("¿Deseas cerrar sesión?");
+
+        if (confirmar) {
+            window.location.href = "login.html";
+        }
+    }
+
+    // Formulario de dirección
+    function abrirFormularioDireccion() {
+        document.getElementById("formDireccion").reset();
+
+        document.getElementById("tituloFormulario").textContent =
+            "Agregar dirección";
+
+        document.getElementById("formularioDireccion").style.display = "block";
+    }
+
+    function cancelarDireccion() {
+        document.getElementById("formularioDireccion").style.display = "none";
+        document.getElementById("formDireccion").reset();
+    }
+</script>
+
+<!-- Archivo JavaScript -->
+<script src="../js/utils/Mi_Cuenta.js"></script>
+
+</body>
+</html>
