@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nosotros | Filo e Lana</title>
 
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="../../css/tienda.css">
 
-    <!-- Conserva aquí las mismas fuentes que utilizas en index.html -->
+    <!-- Fuentes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,50 +16,13 @@
 
 <body>
 
-    <!-- =====================================================
-         HEADER GLOBAL
-         Mantener igual en todas las páginas
-    ====================================================== -->
-
-    <header class="site-header">
-        <div class="container header-inner">
-
-            <a href="index.html" class="brand-wrapper" style="text-decoration:none;">
-                <img
-                    src="assets/images/logo.jpeg"
-                    alt="Logo Filo e Lana"
-                    class="brand-logo-img"
-                >
-
-                <span class="brand-wordmark">Filo e Lana</span>
-            </a>
-
-            <ul class="nav-links">
-                <li><a href="index.html" class="nav-btn">Inicio</a></li>
-                <li><a href="catalogo.html" class="nav-btn">Catálogo</a></li>
-                <li><a href="talleres.html" class="nav-btn">Talleres</a></li>
-                <li><a href="nosotros.html" class="nav-btn active">Nosotros</a></li>
-                <li><a href="seguimiento.html" class="nav-btn">Rastrear Pedido</a></li>
-                <li><a href="contacto.html" class="nav-btn">Contacto</a></li>
-            </ul>
-
-            <div class="header-actions">
-                <a href="cesta.html" class="cart-toggle-btn" style="text-decoration:none;">
-                    Cesta
-                    <span class="badge-count">0</span>
-                </a>
-            </div>
-
-        </div>
-    </header>
+    <!-- HEADER GLOBAL -->
+    <div id="header-container"></div>
 
 
     <main>
 
-        <!-- =====================================================
-             PRESENTACIÓN
-        ====================================================== -->
-
+        <!-- PRESENTACIÓN -->
         <section class="hero-section">
             <div class="container">
 
@@ -96,7 +59,7 @@
                     <div class="hero-image-wrap">
                         <!-- IMAGEN: presentación de Filo e Lana -->
                         <img
-                            src="assets/images/nosotros-hero.jpg"
+                            src="../../assets/img/"
                             alt="Ovillos de lana y materiales para tejer"
                         >
                     </div>
@@ -106,10 +69,7 @@
         </section>
 
 
-        <!-- =====================================================
-             NUESTRA HISTORIA
-        ====================================================== -->
-
+        <!-- NUESTRA HISTORIA -->
         <section class="catalog-section">
             <div class="container">
 
@@ -160,10 +120,7 @@
         </section>
 
 
-        <!-- =====================================================
-             MISIÓN Y VISIÓN
-        ====================================================== -->
-
+        <!-- MISIÓN Y VISIÓN -->
         <section class="catalog-section">
             <div class="container">
 
@@ -231,10 +188,7 @@
         </section>
 
 
-        <!-- =====================================================
-             VALORES
-        ====================================================== -->
-
+        <!-- VALORES -->
         <section class="catalog-section">
             <div class="container">
 
@@ -272,10 +226,7 @@
         </section>
 
 
-        <!-- =====================================================
-             INVITACIÓN FINAL
-        ====================================================== -->
-
+        <!-- INVITACIÓN FINAL -->
         <section class="hero-section">
             <div class="container" style="text-align:center;">
 
@@ -301,87 +252,13 @@
     </main>
 
 
-    <!-- =====================================================
-         FOOTER GLOBAL
-         Mantener igual en todas las páginas
-    ====================================================== -->
+    <!-- FOOTER GLOBAL -->
+    <div id="footer-container"></div>
 
-    <footer class="site-footer">
-        <div class="container">
 
-            <div class="footer-main">
-
-                <div class="footer-brand">
-                    <a href="index.html" class="footer-logo">
-                        <img src="assets/images/logo.jpeg" alt="Filo e Lana">
-                        <span>Filo e Lana</span>
-                    </a>
-
-                    <p class="footer-description">
-                        Un espacio para descubrir materiales, herramientas
-                        e inspiración para tus proyectos de tejido.
-                        ¡Dale vida a tus ideas con nosotros!
-                    </p>
-
-                    <p class="footer-location">
-                        <strong>República Dominicana</strong><br>
-                        Santo Domingo, D.N.
-                    </p>
-
-                    <div class="footer-socials">
-                        <!-- Coloca aquí tus enlaces reales -->
-                        <a href="#" target="_blank">Instagram</a>
-                        <a href="#" target="_blank">WhatsApp</a>
-                        <a href="#" target="_blank">Facebook</a>
-                    </div>
-                </div>
-
-                <div class="footer-column">
-                    <h4>Explora</h4>
-                    <ul>
-                        <li><a href="index.html">Inicio</a></li>
-                        <li><a href="catalogo.html">Catálogo</a></li>
-                        <li><a href="talleres.html">Talleres</a></li>
-                        <li><a href="nosotros.html">Nosotros</a></li>
-                        <li><a href="contacto.html">Contacto</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-column">
-                    <h4>Atención al cliente</h4>
-                    <ul>
-                        <li><a href="seguimiento.html">Rastrear pedido</a></li>
-                        <li><a href="contacto.html">Ayuda y consultas</a></li>
-                        <li><a href="catalogo.html">Ver productos</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-column">
-                    <h4>Tu compra</h4>
-                    <ul>
-                        <li><a href="catalogo.html">Comprar productos</a></li>
-                        <li><a href="seguimiento.html">Estado del pedido</a></li>
-                        <li><a href="contacto.html">Contáctanos</a></li>
-                    </ul>
-
-                    <div class="footer-currency">
-                        <span>Moneda de la tienda</span>
-                        <strong>RD$ · Peso dominicano</strong>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="footer-bottom">
-                <p>© 2026 Filo e Lana. Todos los derechos reservados.</p>
-                <p>Hecho con cariño para quienes crean con sus manos. 🧶</p>
-            </div>
-
-        </div>
-    </footer>
+    <!-- COMPONENTES GLOBALES -->
+    <script src="../../js/components/header.js"></script>
+    <script src="../../js/components/footer.js"></script>
 
 </body>
 </html>
-```
-
-

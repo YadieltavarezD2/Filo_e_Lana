@@ -1,194 +1,104 @@
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Filo e Lana - FiloConnect | Hilos, Lanas, Kits de Amigurumi y Materiales</title>
+
+  <link rel="stylesheet" href="../../css/tienda.css">
+
   <meta name="description" content="Tienda online Filo e Lana en República Dominicana. Catálogo de hilados, herramientas y kits de amigurumi en Pesos Dominicanos (RD$).">
-  
-  <!-- Tipografía Google Fonts -->
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Hoja de estilos CSS con paleta extraída del logo -->
-  <link rel="stylesheet" href="css/styles.css">
+
 </head>
+
 <body>
 
-  <!-- Barra de Navegación Principal -->
-  
-<header class="site-header">
-    <div class="container header-inner">
-      
-      <!-- Marca con Logo Oficial -->
-      <button class="brand-wordmark" data-view="catalogo" style="display:flex; align-items:center; gap:12px; background:none; border:none; cursor:pointer; padding:0;">
-        <img src="assets/images/logo.jpeg" alt="Logo Filo e Lana" style="width:46px; height:46px; object-fit:contain; border-radius:50%; background:#ffffff; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,0.1); border:1px solid var(--border-color);" />
-        <span style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--color-primary); letter-spacing: -0.02em;">Filo e Lana</span>
-      </button>
-
-      <!-- Enlaces de navegación cliente -->
-<ul class="nav-links">
-
-    <li>
-        <a href="index.html" class="nav-btn">Inicio</a>
-    </li>
-
-    <li>
-        <a href="catalogo.html" class="nav-btn">Catálogo</a>
-    </li>
-
-    <li>
-        <a href="nosotros.html" class="nav-btn">Nosotros</a>
-    </li>
-
-    <li>
-        <a href="seguimiento.html" class="nav-btn">Rastrear Pedido</a>
-    </li>
-
-    <li>
-        <a href="contacto.html" class="nav-btn">Contacto</a>
-    </li>
-
-</ul>
-
-      <!-- Acciones de cabecera -->
-      <div class="header-actions">
-        <button id="cart-toggle-btn" class="cart-toggle-btn">
-          <span>Cesta</span>
-          <span id="cart-count-badge" class="badge-count tabular-nums">0</span>
-        </button>
-
-        <button id="role-toggle-btn" class="nav-btn">
-          Cuenta
-        </button>
-      </div>
-
-    </div>
-</header>
+  <!-- Header dinámico -->
+  <div id="header-container"></div>
 
 
   <!-- Contenedor Dinámico Principal -->
   <main id="main-content"></main>
 
+
   <!-- Modal Ficha de Producto -->
   <div id="product-modal" class="modal-backdrop" style="display:none;"></div>
 
-  <!-- Modal de Tramitación de Pedido (Checkout) -->
+
+  <!-- Modal de Tramitación de Pedido -->
   <div id="checkout-modal" class="modal-backdrop" style="display:none;"></div>
 
-  <!-- Cesta Desplegable (Slide-over Drawer) -->
+
+  <!-- Cesta Desplegable -->
   <div id="cart-drawer-backdrop" class="cart-drawer-backdrop"></div>
+
   <aside id="cart-drawer" class="cart-drawer">
+
     <div class="drawer-head">
+
       <h3 style="font-size:18px;">Tu Cesta de Compra</h3>
-      <button class="close-btn" style="position:static;" onclick="document.getElementById('cart-drawer-backdrop').click()">&times;</button>
+
+      <button class="close-btn"
+              style="position:static;"
+              onclick="document.getElementById('cart-drawer-backdrop').click()">
+        &times;
+      </button>
+
     </div>
-    
+
     <div id="cart-drawer-items" class="drawer-body"></div>
 
     <div class="drawer-foot">
+
       <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
+
         <span>Subtotal:</span>
-        <strong id="cart-drawer-subtotal" class="price tabular-nums" style="color:var(--color-primary);">RD$ 0.00</strong>
+
+        <strong id="cart-drawer-subtotal"
+                class="price tabular-nums"
+                style="color:var(--color-primary);">
+          RD$ 0.00
+        </strong>
+
       </div>
+
       <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:14px; background:#fff; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
         Retiro en tienda gratuito en Piantini o envío express nacional (+RD$ 250.00).
       </div>
-      <button id="btn-checkout-drawer" class="btn-primary">Tramitar Pedido</button>
+
+      <button id="btn-checkout-drawer" class="btn-primary">
+        Tramitar Pedido
+      </button>
+
     </div>
+
   </aside>
 
-  <!-- Contenedor de Notificaciones Toast -->
+
+  <!-- Notificaciones Toast -->
   <div id="toast-container"></div>
 
-  <!-- Pie de Página -->
 
-<footer class="site-footer">
-  <div class="container">
+  <!-- Footer dinámico -->
+  <div id="footer-container"></div>
 
-    <!-- Parte superior -->
-    <div class="footer-main">
-
-      <!-- Marca e información -->
-      <div class="footer-brand">
-        <a href="#" class="footer-logo" data-view="inicio">
-          <img src="assets/images/logo.jpeg" alt="Logo Filo e Lana">
-          <span>Filo e Lana</span>
-        </a>
-
-        <p class="footer-description">
-          En Filo e Lana encontrarás todo lo que necesitas para dar vida
-          a tus ideas: hilados, herramientas, accesorios y materiales
-          para crear con tus propias manos.
-        </p>
-
-        <p class="footer-location">
-          <strong>República Dominicana</strong><br>
-          Santo Domingo, D.N.
-        </p>
-
-        <div class="footer-socials">
-          <!-- Sustituye # por tus enlaces reales -->
-          <a href="#" target="_blank" aria-label="Instagram">Instagram</a>
-          <a href="#" target="_blank" aria-label="WhatsApp">WhatsApp</a>
-          <a href="#" target="_blank" aria-label="Facebook">Facebook</a>
-        </div>
-      </div>
-
-      <!-- Navegación -->
-
-
-      <div class="footer-column">
-        <h4>Explora</h4>
-        <ul>
-          <li><a href="#" data-view="inicio">Inicio</a></li>
-          <li><a href="catalogo.html" data-view="catalogo">Catálogo</a></li>
-          <li><a href="" data-view="talleres">Talleres</a></li>
-          <li><a href="nosotros.html" data-view="nosotros">Sobre nosotros</a></li>
-          <li><a href="contacto.html" data-view="contacto">Contacto</a></li>
-        </ul>
-      </div>
-
-      <!-- Ayuda al cliente -->
-      <div class="footer-column">
-        <h4>Atención al cliente</h4>
-        <ul>
-          <li><a href="#" data-view="seguimiento">Rastrear mi pedido</a></li>
-          <li><a href="#" data-view="contacto">Contáctanos</a></li>
-          <li><a href="#" data-view="catalogo">Ver productos</a></li>
-          <li><a href="#" data-view="talleres">Nuestros talleres</a></li>
-        </ul>
-      </div>
-
-      <!-- Información -->
-      <div class="footer-column">
-        <h4>Tu compra</h4>
-        <ul>
-          <li><a href="#" data-view="catalogo">Comprar productos</a></li>
-          <li><a href="#" data-view="seguimiento">Estado de mi pedido</a></li>
-          <li><a href="#" data-view="contacto">Ayuda y consultas</a></li>
-        </ul>
-
-        <div class="footer-currency">
-          <span>Moneda de la tienda</span>
-          <strong>RD$ · Peso dominicano</strong>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Parte inferior -->
-    <div class="footer-bottom">
-      <p>© 2026 Filo e Lana. Todos los derechos reservados.</p>
-      <p>Hecho con cariño para quienes crean con sus manos. 🧶</p>
-    </div>
-
-  </div>
-</footer>
 
   <!-- Scripts JavaScript -->
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="../../js/data.js"></script>
+  <script src="../../js/app.js"></script>
+
+  <!-- Componentes reutilizables -->
+  <script src="../../js/components/header.js"></script>
+  <script src="../../js/components/footer.js"></script>
+
 </body>
 </html>

@@ -1,0 +1,118 @@
+
+/* =========================================================
+   Filo e Lana - Header reutilizable
+   Diseño basado en la referencia visual
+   ========================================================= */
+
+(() => {
+    "use strict";
+
+    const projectRoot = window.location.pathname.includes("/pages/")
+        ? "../../"
+        : "./";
+
+    const headerHTML = `
+        <header class="site-header">
+            <div class="container header-inner">
+
+                <!-- Logo y nombre -->
+                <a class="brand-wrapper"
+                   href="${projectRoot}index.html"
+                   aria-label="Filo e Lana - Inicio">
+
+                    <img
+                        class="brand-logo-img"
+                        src="${projectRoot}assets/img/logo.jpeg"
+                        alt="Logo Filo e Lana">
+
+                    <span style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--color-primary); letter-spacing: -0.02em;">Filo e Lana</span>
+                </a>
+
+                <!-- Navegación central -->
+                <ul class="nav-links">
+
+                    <li>
+                        <a href="Index.html" class="nav-btn" data-view="inicio">
+                            Inicio
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="catalogo.html" class="nav-btn" data-view="catalogo">
+                            Catálogo
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="nosotros.html" class="nav-btn" data-view="nosotros">
+                            Nosotros
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="contacto.html" class="nav-btn" data-view="contacto">
+                            Contacto
+                        </a>
+                    </li>
+
+                </ul>
+
+                <!-- Acciones a la derecha -->
+                <div class="header-actions">
+
+                    <button
+                        id="cart-toggle-btn"
+                        class="cart-toggle-btn"
+                        type="button"
+                        aria-label="Abrir cesta de compra">
+
+                        <span>CESTA</span>
+
+                        <span id="cart-count-badge"
+                              class="badge-count tabular-nums">0</span>
+                    </button>
+
+                    <button
+                        id="role-toggle-btn"
+                        class="nav-btn"
+                        type="button">
+
+                        Cuenta
+                    </button>
+
+                </div>
+
+            </div>
+        </header>
+    `;
+
+    function initializeHeader() {
+        const container = document.getElementById("header-container");
+
+        if (!container || container.dataset.headerLoaded === "true") {
+            return;
+        }
+
+        container.innerHTML = headerHTML;
+        container.dataset.headerLoaded = "true";
+
+        // Resaltar la sección actual.
+        const currentView = new URLSearchParams(
+            window.location.search
+        ).get("view");
+
+        container.querySelectorAll(".nav-links a").forEach(link => {
+            if (link.dataset.view === currentView) {
+                link.classList.add("active");
+                link.setAttribute("aria-current", "page");
+            }
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeHeader);
+    } else {
+        initializeHeader();
+    }
+
+})();
