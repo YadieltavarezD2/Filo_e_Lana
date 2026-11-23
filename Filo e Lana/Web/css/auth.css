@@ -42,8 +42,13 @@
 }
 
 .auth-decoration .auth-symbol {
-    font-size: 65px;
+    width: 90px;
+    height: 90px;
+    object-fit: cover;        /* recorta para llenar el espacio sin deformar */
+    border-radius: 50%;       /* opcional: la hace circular */
+    display: block;
     margin-bottom: 25px;
+    background: rgba(255, 255, 255, 0.1); /* fondo sutil por si la imagen tiene transparencia */
 }
 
 /* --- Contenido del formulario --- */
@@ -195,11 +200,13 @@
         font-size: 29px;
     }
 
+   @media (max-width: 750px) {
     .auth-decoration .auth-symbol {
-        font-size: 45px;
+        width: 65px;
+        height: 65px;
         margin-bottom: 12px;
     }
-
+}
     .auth-content {
         padding: 35px 25px;
     }
