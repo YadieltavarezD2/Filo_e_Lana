@@ -44,6 +44,12 @@
                     </li>
 
                     <li>
+                        <a href="pedido.html" class="nav-btn" data-view="catalogo">
+                            Pedido
+                        </a>
+                    </li>
+
+                    <li>
                         <a href="nosotros.html" class="nav-btn" data-view="nosotros">
                             Nosotros
                         </a>
@@ -72,13 +78,9 @@
                               class="badge-count tabular-nums">0</span>
                     </button>
 
-                    <button
-                        id="role-toggle-btn"
-                        class="nav-btn"
-                        type="button">
-
-                        Cuenta
-                    </button>
+                    <a href="${projectRoot}pages/tienda/login.html" class="nav-btn">
+    Cuenta
+</a>
 
                 </div>
 
