@@ -19,105 +19,34 @@
           rel="stylesheet">
 
     <!-- Estilos principales -->
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="../../css/tienda.css">
 </head>
 
 <body>
 
-    <!-- =====================================================
-         HEADER GLOBAL
-         Este mismo encabezado debe utilizarse en todas
-         las páginas del sitio.
-    ====================================================== -->
-
-    <header class="site-header">
-        <div class="container header-inner">
-
-            <a href="index.html"
-               class="brand-wrapper"
-               style="text-decoration:none;">
-
-                <img
-                    src="assets/images/logo.jpeg"
-                    alt="Logo Filo e Lana"
-                    class="brand-logo-img"
-                >
-
-                <span class="brand-wordmark">
-                    Filo e Lana
-                </span>
-            </a>
-
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html" class="nav-btn">Inicio</a>
-                </li>
-
-                <li>
-                    <a href="catalogo.html" class="nav-btn active">Catálogo</a>
-                </li>
-
-                <li>
-                    <a href="talleres.html" class="nav-btn">Talleres</a>
-                </li>
-
-                <li>
-                    <a href="nosotros.html" class="nav-btn">Nosotros</a>
-                </li>
-
-                <li>
-                    <a href="seguimiento.html" class="nav-btn">Rastrear Pedido</a>
-                </li>
-
-                <li>
-                    <a href="contacto.html" class="nav-btn">Contacto</a>
-                </li>
-            </ul>
-
-            <div class="header-actions">
-                <button id="cart-toggle-btn" class="cart-toggle-btn">
-                    <span>Cesta</span>
-                    <span id="cart-count-badge"
-                          class="badge-count tabular-nums">0</span>
-                </button>
-            </div>
-
-        </div>
-    </header>
+    <!-- HEADER GLOBAL -->
+    <div id="header-container"></div>
 
 
-    <!-- =====================================================
-         CONTENIDO PRINCIPAL DEL CATÁLOGO
-         app.js genera aquí los productos y los filtros.
-    ====================================================== -->
-
+    <!-- CONTENIDO PRINCIPAL DEL CATÁLOGO -->
     <main id="main-content"></main>
 
 
-    <!-- =====================================================
-         MODAL DE DETALLES DEL PRODUCTO
-    ====================================================== -->
-
+    <!-- MODAL DE DETALLES DEL PRODUCTO -->
     <div id="product-modal"
          class="modal-backdrop"
          style="display:none;">
     </div>
 
 
-    <!-- =====================================================
-         MODAL DE FINALIZACIÓN DE COMPRA
-    ====================================================== -->
-
+    <!-- MODAL DE FINALIZACIÓN DE COMPRA -->
     <div id="checkout-modal"
          class="modal-backdrop"
          style="display:none;">
     </div>
 
 
-    <!-- =====================================================
-         CESTA DESPLEGABLE
-    ====================================================== -->
-
+    <!-- CESTA DESPLEGABLE -->
     <div id="cart-drawer-backdrop"
          class="cart-drawer-backdrop">
     </div>
@@ -174,125 +103,17 @@
     <div id="toast-container"></div>
 
 
-    <!-- =====================================================
-         FOOTER GLOBAL
-         Mantener exactamente el mismo en las demás páginas.
-    ====================================================== -->
-
-    <footer class="site-footer">
-
-        <div class="container">
-
-            <div class="footer-main">
-
-                <div class="footer-brand">
-
-                    <a href="index.html" class="footer-logo">
-
-                        <img src="assets/images/logo.jpeg"
-                             alt="Filo e Lana">
-
-                        <span>Filo e Lana</span>
-
-                    </a>
-
-                    <p class="footer-description">
-                        Un espacio para descubrir materiales,
-                        herramientas e inspiración para tus proyectos
-                        de tejido. ¡Dale vida a tus ideas con nosotros!
-                    </p>
-
-                    <p class="footer-location">
-                        <strong>República Dominicana</strong><br>
-                        Santo Domingo, D.N.
-                    </p>
-
-                    <div class="footer-socials">
-                        <!-- Coloca aquí tus enlaces reales -->
-                        <a href="#" target="_blank">Instagram</a>
-                        <a href="#" target="_blank">WhatsApp</a>
-                        <a href="#" target="_blank">Facebook</a>
-                    </div>
-
-                </div>
+    <!-- FOOTER GLOBAL -->
+    <div id="footer-container"></div>
 
 
-                <div class="footer-column">
+    <!-- JAVASCRIPT -->
+    <script src="../../js/data.js"></script>
+    <script src="../../js/app.js"></script>
 
-                    <h4>Explora</h4>
-
-                    <ul>
-                        <li><a href="index.html">Inicio</a></li>
-                        <li><a href="catalogo.html">Catálogo</a></li>
-                        <li><a href="talleres.html">Talleres</a></li>
-                        <li><a href="nosotros.html">Nosotros</a></li>
-                        <li><a href="contacto.html">Contacto</a></li>
-                    </ul>
-
-                </div>
-
-
-                <div class="footer-column">
-
-                    <h4>Atención al cliente</h4>
-
-                    <ul>
-                        <li><a href="seguimiento.html">Rastrear pedido</a></li>
-                        <li><a href="contacto.html">Ayuda y consultas</a></li>
-                        <li><a href="catalogo.html">Ver productos</a></li>
-                    </ul>
-
-                </div>
-
-
-                <div class="footer-column">
-
-                    <h4>Tu compra</h4>
-
-                    <ul>
-                        <li><a href="catalogo.html">Comprar productos</a></li>
-                        <li><a href="seguimiento.html">Estado del pedido</a></li>
-                        <li><a href="contacto.html">Contáctanos</a></li>
-                    </ul>
-
-                    <div class="footer-currency">
-
-                        <span>Moneda de la tienda</span>
-
-                        <strong>RD$ · Peso dominicano</strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="footer-bottom">
-
-                <p>
-                    © 2026 Filo e Lana. Todos los derechos reservados.
-                </p>
-
-                <p>
-                    Hecho con cariño para quienes crean con sus manos. 🧶
-                </p>
-
-            </div>
-
-        </div>
-
-    </footer>
-
-
-    <!-- =====================================================
-         JAVASCRIPT
-         El orden es importante:
-         Primero los datos y después la aplicación.
-    ====================================================== -->
-
-    <script src="js/data.js"></script>
-    <script src="js/app.js"></script>
+    <!-- COMPONENTES REUTILIZABLES -->
+    <script src="../../js/components/header.js"></script>
+    <script src="../../js/components/footer.js"></script>
 
 </body>
 </html>
