@@ -29,6 +29,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const checkoutModal = document.getElementById('checkout-modal');
   const toastContainer = document.getElementById('toast-container');
 
+  function imagePath(source) {
+    if (!source || /^(?:data:|https?:|\/)/i.test(source)) return source;
+    if (!source.startsWith('assets/images/')) return source;
+
+    const fileName = source.split('/').pop();
+    const legacyImages = {
+      'workshop_crochet_table_1792520862533.jpg': 'nosotrosimg.jpeg',
+      'product_merino_wool_skeins_1792520827494.jpg': 'hilo negro.jpeg',
+      'product_amigurumi_fox_kit_1792520844961.jpg': 'hilo naranja.jpeg',
+      'hero_yarn_craft_store_1792520811886.jpg': 'imagen principal.jpeg'
+    };
+    const image = legacyImages[fileName] || fileName;
+    return `../../assets/img/${image}`;
+  }
+
   // Inicialización
   initNavigation();
   initCartListeners();
@@ -147,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="hero-grid">
             <div>
               <div class="kicker">
-                <img src="assets/images/logo.jpeg" alt="Logo" style="width:16px; height:16px; border-radius:50%; object-fit:contain;">
+                <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:16px; height:16px; border-radius:50%; object-fit:contain;">
                 <span>Filo e Lana · Tienda Especializada · Precios en RD$</span>
               </div>
               <h1 class="hero-title">Hilados nobles, patrones cuidados y el placer de tejer.</h1>
@@ -167,11 +182,10 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="hero-image-wrap">
-              <!-- IMAGEN LOCAL: assets/images/img/imagen principal.jpeg -->
-              <img src="assets/images/img/imagen principal.jpeg" alt="Taller Filo e Lana">
+              <img src="../../assets/img/imagen principal.jpeg" alt="Taller Filo e Lana">
               <div class="hero-overlay">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <img src="assets/images/logo.jpeg" alt="Logo" style="width:28px; height:28px; border-radius:50%; background:#fff; padding:1px;">
+                  <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:28px; height:28px; border-radius:50%; background:#fff; padding:1px;">
                   <div>
                     <strong>Colección Filo e Lana</strong>
                     <div>Fibras naturales seleccionadas</div>
@@ -381,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="product-card" data-prod-id="${product.id}">
         <div class="card-img-wrap">
           <!-- IMAGEN LOCAL DEL PRODUCTO -->
-          <img src="${product.primaryImage}" alt="${escapeHtml(product.name)}">
+          <img src="${imagePath(product.primaryImage)}" alt="${escapeHtml(product.name)}">
           ${product.originalPrice ? `<span class="badge-tag">Oferta</span>` : ''}
           ${isOut ? `<span class="badge-tag" style="background:#8b2626;">Agotado</span>` : ''}
         </div>
@@ -442,10 +456,10 @@ document.addEventListener('DOMContentLoaded', () => {
           
           <div style="background:var(--bg-subtle); padding: 30px; display:flex; flex-direction:column; justify-content:space-between;">
             <div style="aspect-ratio: 1/1; border-radius: var(--radius-md); overflow:hidden; border:1px solid var(--border-color); background:#fff;">
-              <img src="${product.primaryImage}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
+              <img src="${imagePath(product.primaryImage)}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
             </div>
             <div style="font-size:12px; color:var(--color-text-muted); margin-top: 16px; display:flex; align-items:center; gap:8px;">
-              <img src="assets/images/logo.jpeg" alt="Logo" style="width:22px; height:22px; border-radius:50%; object-fit:contain;">
+              <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:22px; height:22px; border-radius:50%; object-fit:contain;">
               <span><strong>Garantía Filo e Lana:</strong> Fibras nobles 100% trazables y empaque ecológico.</span>
             </div>
           </div>
@@ -636,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cartDrawerItems.innerHTML = cart.map(item => `
           <div class="cart-item-row">
-            <img src="${item.image}" alt="${item.productName}" class="cart-item-img">
+            <img src="${imagePath(item.image)}" alt="${item.productName}" class="cart-item-img">
             <div class="cart-item-info">
               <div>
                 <div style="font-size:12px; font-weight:600; color:var(--color-text-main);">${escapeHtml(item.productName)}</div>
@@ -701,7 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="modal-content" style="max-width: 600px; padding: 24px;" onclick="event.stopPropagation()">
         <button class="close-btn" id="close-checkout-modal">&times;</button>
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-          <img src="assets/images/logo.jpeg" alt="Logo" style="width:32px; height:32px; border-radius:50%; object-fit:contain;">
+          <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:32px; height:32px; border-radius:50%; object-fit:contain;">
           <h2 style="font-size:24px;">Finalizar Pedido</h2>
         </div>
         <p style="font-size:12px; color:var(--color-text-muted); margin-bottom: 20px;">
@@ -852,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkoutModal.innerHTML = `
       <div class="modal-content" style="max-width: 520px; padding: 32px; text-align:center;" onclick="event.stopPropagation()">
-        <img src="assets/images/logo.jpeg" alt="Logo" style="width:60px; height:60px; border-radius:50%; margin:0 auto 12px; object-fit:contain; border:2px solid var(--border-color); padding:2px;">
+        <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:60px; height:60px; border-radius:50%; margin:0 auto 12px; object-fit:contain; border:2px solid var(--border-color); padding:2px;">
         <h2 style="font-size:26px;">¡Pedido Recibido con Éxito!</h2>
         <p style="font-size:14px; color:var(--color-text-muted); margin: 6px 0 16px;">
           Identificador de pedido: <strong style="color:var(--color-secondary); font-family:var(--font-sans);">${order.id}</strong>
