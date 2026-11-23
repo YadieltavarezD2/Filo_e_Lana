@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -9,12 +8,14 @@
     <title>Iniciar sesión | Filo e Lana</title>
 
     <link rel="stylesheet" href="../../css/tienda.css">
+    <!-- TODO: enlazar tu hoja de estilos principal (tienda.css) -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<<<<<<< HEAD
     <style>
         .auth-section {
             padding: 75px 20px;
@@ -215,13 +216,16 @@
             }
         }
     </style>
+=======
+    <link rel="stylesheet" href="../../css/auth.css">
+    <!-- TODO: enlazar el CSS de autenticación (auth.css) -->
+>>>>>>> b90dfc9500a7fd959a96d3b3cc58abab294be844
 </head>
 
 <body>
 
     <!-- HEADER -->
     <div id="header-container"></div>
-
 
     <main>
 
@@ -258,15 +262,15 @@
 
                         <button class="auth-tab active"
                                 type="button"
-                                onclick="showLogin()"
-                                id="login-tab">
+                                id="login-tab"
+                                data-action="show-login">
                             Iniciar sesión
                         </button>
 
                         <button class="auth-tab"
                                 type="button"
-                                onclick="showRegister()"
-                                id="register-tab">
+                                id="register-tab"
+                                data-action="show-register">
                             Crear cuenta
                         </button>
 
@@ -321,7 +325,7 @@
 
                         <p class="auth-terms">
                             ¿Todavía no tienes una cuenta?
-                            <a href="#" onclick="showRegister(); return false;">
+                            <a href="#" data-action="show-register">
                                 Regístrate aquí
                             </a>
                         </p>
@@ -405,24 +409,8 @@
     <!-- FOOTER -->
     <div id="footer-container"></div>
 
-    <!-- CAMBIO VISUAL ENTRE FORMULARIOS -->
-    <script>
-        function showLogin() {
-            document.getElementById("login-form").hidden = false;
-            document.getElementById("register-form").hidden = true;
-
-            document.getElementById("login-tab").classList.add("active");
-            document.getElementById("register-tab").classList.remove("active");
-        }
-
-        function showRegister() {
-            document.getElementById("login-form").hidden = true;
-            document.getElementById("register-form").hidden = false;
-
-            document.getElementById("login-tab").classList.remove("active");
-            document.getElementById("register-tab").classList.add("active");
-        }
-    </script>
+    <script src="../../js/pages/auth.js"></script>
+    <!-- TODO: enlazar el JS de autenticación (auth.js) -->
 
 </body>
 </html>
