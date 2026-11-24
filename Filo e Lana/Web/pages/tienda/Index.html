@@ -13,180 +13,277 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
 </head>
+
 <body>
 
-  <!-- Barra de Navegación Principal -->
-  
-<header class="site-header">
-    <div class="container header-inner">
-      
-      <!-- Marca con Logo Oficial -->
-      <button class="brand-wordmark" data-view="catalogo" style="display:flex; align-items:center; gap:12px; background:none; border:none; cursor:pointer; padding:0;">
-        <img src="../../assets/img/logo.jpeg" alt="Logo Filo e Lana" style="width:46px; height:46px; object-fit:contain; border-radius:50%; background:#ffffff; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,0.1); border:1px solid var(--border-color);" />
-        <span style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--color-primary); letter-spacing: -0.02em;">Filo e Lana</span>
-      </button>
+    <!-- =====================================
+         HEADER
+    ====================================== -->
 
-      <!-- Enlaces de navegación cliente -->
-<ul class="nav-links">
+    <div id="header-container"></div>
 
-    <li>
-        <a href="index.html" class="nav-btn">Inicio</a>
-    </li>
 
-    <li>
-        <a href="catalogo.html" class="nav-btn">Catálogo</a>
-    </li>
+    <!-- =====================================
+         CONTENIDO PRINCIPAL
+    ====================================== -->
 
-    <li>
-        <a href="pedido.html" class="nav-btn">Pedido</a>
-    </li>
+    <main id="main-content">
 
-    <li>
-        <a href="nosotros.html" class="nav-btn">Nosotros</a>
-    </li>
+        <!-- HERO -->
+        <section class="hero-section">
 
-    <li>
-        <a href="contacto.html" class="nav-btn">Contacto</a>
-    </li>
+            <div class="container">
 
-</ul>
+                <div class="hero-grid">
 
-      <!-- Acciones de cabecera -->
-      <div class="header-actions">
-        <button id="cart-toggle-btn" class="cart-toggle-btn">
-          <span>Cesta</span>
-          <span id="cart-count-badge" class="badge-count tabular-nums">0</span>
-        </button>
+                    <div>
 
-        <div class="account-auth-links" data-guest-auth-links>
-          <a href="Login.html?mode=login" class="nav-btn">Iniciar sesión</a>
-          <a href="Login.html?mode=register" class="nav-btn">Registrarse</a>
+                        <div class="kicker">
+                            Filo e Lana · Tienda Especializada
+                        </div>
+
+                        <h1 class="hero-title">
+                            Hilados nobles, patrones cuidados y el placer de tejer.
+                        </h1>
+
+                        <p class="hero-desc">
+                            Explora nuestro catálogo y encuentra lanas,
+                            hilos, herramientas, accesorios y kits de amigurumi
+                            para dar vida a tus ideas.
+                        </p>
+
+                        <!-- Buscador -->
+                        <div class="search-box">
+
+                            <input
+                                type="search"
+                                id="catalog-search"
+                                class="search-input"
+                                placeholder="Buscar productos..."
+                                aria-label="Buscar productos"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- Imagen principal -->
+                    <div class="hero-image-wrap">
+
+                        <img
+                            src="../../assets/img/imagen principal.jpeg"
+                            alt="Materiales de Filo e Lana"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+       
+<!-- CATÁLOGO -->
+<section class="catalog-section" id="catalogo">
+    <div class="container">
+
+        <div class="section-head">
+            <div>
+                <span class="kicker">NUESTRA SELECCIÓN</span>
+                <h2>Materiales y fibras disponibles</h2>
+                <p>
+                    Explora nuestras categorías y encuentra los materiales
+                    ideales para tus proyectos.
+                </p>
+            </div>
         </div>
-        <a href="Mi_Cuenta.html" class="nav-btn" data-account-link hidden>Mi cuenta</a>
-      </div>
 
-    </div>
-</header>
+        <div class="filters-bar">
 
+            <div class="filter-group">
+                <label for="filter-category">Categoría</label>
+                <select id="filter-category" class="filter-select">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
 
-  <!-- Contenedor Dinámico Principal -->
-  <main id="main-content"></main>
+            <div class="filter-group">
+                <label for="filter-price-min">Precio mínimo</label>
+                <input
+                    type="number"
+                    id="filter-price-min"
+                    class="filter-select"
+                    min="0"
+                    step="1"
+                    placeholder="RD$ 0"
+                >
+            </div>
 
-  <!-- Modal de Tramitación de Pedido (Checkout) -->
-  <div id="checkout-modal" class="modal-backdrop" style="display:none;"></div>
+            <div class="filter-group">
+                <label for="filter-price-max">Precio máximo</label>
+                <input
+                    type="number"
+                    id="filter-price-max"
+                    class="filter-select"
+                    min="0"
+                    step="1"
+                    placeholder="Sin límite"
+                >
+            </div>
 
-  <!-- Cesta Desplegable (Slide-over Drawer) -->
-  <div id="cart-drawer-backdrop" class="cart-drawer-backdrop"></div>
-  <aside id="cart-drawer" class="cart-drawer">
-    <div class="drawer-head">
-      <h3 style="font-size:18px;">Tu Cesta de Compra</h3>
-      <button class="close-btn" style="position:static;" onclick="document.getElementById('cart-drawer-backdrop').click()">&times;</button>
-    </div>
-    
-    <div id="cart-drawer-items" class="drawer-body"></div>
+            <button type="button" id="btn-clear-filters" class="btn-secondary">
+                Limpiar filtros
+            </button>
 
-    <div class="drawer-foot">
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
-        <span>Subtotal:</span>
-        <strong id="cart-drawer-subtotal" class="price tabular-nums" style="color:var(--color-primary);">RD$ 0.00</strong>
-      </div>
-      <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:14px; background:#fff; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
-        Retiro en tienda gratuito en Piantini o envío express nacional (+RD$ 250.00).
-      </div>
-      <button id="btn-checkout-drawer" class="btn-primary">Tramitar Pedido</button>
-    </div>
-  </aside>
-
-  <!-- Contenedor de Notificaciones Toast -->
-  <div id="toast-container"></div>
-
-  <!-- Pie de Página -->
-
-<footer class="site-footer">
-  <div class="container">
-
-    <!-- Parte superior -->
-    <div class="footer-main">
-
-      <!-- Marca e información -->
-      <div class="footer-brand">
-        <a href="#" class="footer-logo" data-view="inicio">
-          <img src="../../assets/img/logo.jpeg" alt="Logo Filo e Lana">
-          <span>Filo e Lana</span>
-        </a>
-
-        <p class="footer-description">
-          En Filo e Lana encontrarás todo lo que necesitas para dar vida
-          a tus ideas: hilados, herramientas, accesorios y materiales
-          para crear con tus propias manos.
-        </p>
-
-        <p class="footer-location">
-          <strong>República Dominicana</strong><br>
-          Santo Domingo, D.N.
-        </p>
-
-        <div class="footer-socials">
-          <!-- Sustituye # por tus enlaces reales -->
-          <a href="#" target="_blank" aria-label="Instagram">Instagram</a>
-          <a href="#" target="_blank" aria-label="WhatsApp">WhatsApp</a>
-          <a href="#" target="_blank" aria-label="Facebook">Facebook</a>
         </div>
-      </div>
 
-      <!-- Navegación -->
-
-
-      <div class="footer-column">
-        <h4>Explora</h4>
-        <ul>
-          <li><a href="#" data-view="inicio">Inicio</a></li>
-          <li><a href="catalogo.html" data-view="catalogo">Catálogo</a></li>
-          <li><a href="" data-view="talleres">Talleres</a></li>
-          <li><a href="nosotros.html" data-view="nosotros">Sobre nosotros</a></li>
-          <li><a href="contacto.html" data-view="contacto">Contacto</a></li>
-        </ul>
-      </div>
-
-      <!-- Ayuda al cliente -->
-      <div class="footer-column">
-        <h4>Atención al cliente</h4>
-        <ul>
-          <li><a href="#" data-view="seguimiento">Rastrear mi pedido</a></li>
-          <li><a href="#" data-view="contacto">Contáctanos</a></li>
-          <li><a href="#" data-view="catalogo">Ver productos</a></li>
-          <li><a href="#" data-view="talleres">Nuestros talleres</a></li>
-        </ul>
-      </div>
-
-      <!-- Información -->
-      <div class="footer-column">
-        <h4>Tu compra</h4>
-        <ul>
-          <li><a href="#" data-view="catalogo">Comprar productos</a></li>
-          <li><a href="#" data-view="seguimiento">Estado de mi pedido</a></li>
-          <li><a href="#" data-view="contacto">Ayuda y consultas</a></li>
-        </ul>
-
-        <div class="footer-currency">
-          <span>Moneda de la tienda</span>
-          <strong>RD$ · Peso dominicano</strong>
+        <div class="catalog-results">
+            <span id="catalog-results-count">Explora nuestro catálogo</span>
         </div>
-      </div>
+
+        <div id="products-container" class="products-grid"></div>
+
+        <div id="products-empty" hidden>
+            <p>No se encontraron materiales con estos filtros.</p>
+        </div>
+
+    </div>
+</section>
+
+
+
+    <!-- =====================================
+         CHECKOUT
+    ====================================== -->
+
+    <div
+        id="checkout-modal"
+        class="modal-backdrop"
+        style="display: none;"
+    >
+
+        <div class="modal-content" id="checkout-content">
+
+            <!-- Aquí irá el formulario de compra -->
+
+        </div>
 
     </div>
 
-    <!-- Parte inferior -->
-    <div class="footer-bottom">
-      <p>© 2026 Filo e Lana. Todos los derechos reservados.</p>
-      <p>Hecho con cariño para quienes crean con sus manos. 🧶</p>
-    </div>
 
-  </div>
+    <!-- =====================================
+         CESTA DE COMPRA
+    ====================================== -->
+
+    <div
+        id="cart-drawer-backdrop"
+        class="cart-drawer-backdrop"
+    ></div>
+
+    <aside
+        id="cart-drawer"
+        class="cart-drawer"
+        aria-label="Cesta de compra"
+    >
+
+        <!-- Cabecera -->
+        <div class="drawer-head">
+
+            <h3 style="font-size: 18px;">
+                Tu Cesta de Compra
+            </h3>
+
+            <button
+                id="btn-close-cart"
+                class="close-btn"
+                style="position: static;"
+                type="button"
+                aria-label="Cerrar cesta"
+            >
+                &times;
+            </button>
+
+        </div>
+
+
+        <!-- Productos de la cesta -->
+        <div
+            id="cart-drawer-items"
+            class="drawer-body"
+        >
+
+            <!-- Los artículos se cargarán dinámicamente -->
+
+        </div>
+
+
+        <!-- Pie de la cesta -->
+        <div class="drawer-foot">
+
+            <div
+                style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 12px;
+                    font-size: 14px;
+                "
+            >
+
+                <span>Subtotal:</span>
+
+                <strong
+                    id="cart-drawer-subtotal"
+                    class="price tabular-nums"
+                    style="color: var(--color-primary);"
+                >
+                    RD$ 0.00
+                </strong>
+
+            </div>
+
+
+            <div
+                style="
+                    font-size: 11px;
+                    color: var(--color-text-muted);
+                    margin-bottom: 14px;
+                    background: #fff;
+                    padding: 8px;
+                    border-radius: var(--radius-sm);
+                    border: 1px solid var(--border-color);
+                "
+            >
+                Retiro en tienda gratuito en Piantini o envío express nacional (+RD$ 250.00).
+            </div>
+
+
+            <button
+                id="btn-checkout-drawer"
+                class="btn-primary"
+                type="button"
+            >
+                Tramitar Pedido
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="site-footer">
+   <div id="footer-container"></div>
 </footer>
+<script src="../../js/components/header.js"></script>
+<script src="../../js/components/footer.js"></script>
+<script src="../../js/components/carrito-sidebar.js"></script>
 
-  <!-- Scripts JavaScript -->
-  <script src="../../js/data.js"></script>
-  <script type="module" src="../../js/app.js"></script>
+<script type="module" src="../../js/pages/tienda/catalogo.js"></script>
 </body>
 </html>

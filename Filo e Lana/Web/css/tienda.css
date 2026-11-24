@@ -1925,3 +1925,41 @@ button, input, select, textarea {
         padding-bottom: 11px;
     }
 }
+
+/* Estados del catálogo */
+
+.catalog-loading,
+.catalog-error {
+    grid-column: 1 / -1;
+    padding: 35px 20px;
+    text-align: center;
+    color: var(--color-text-muted);
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.catalog-error {
+    color: #a83232;
+}
+
+.product-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-subtle);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.product-card .stock-indicator {
+    display: block;
+    margin-top: 8px;
+}
+
+.product-card .card-footer .stock-indicator {
+    margin-top: 0;
+}
