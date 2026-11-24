@@ -1,13 +1,16 @@
+/** Controla Mi cuenta: valida la sesión y presenta datos, una dirección, carrito y pedidos locales. */
 import { AuthService } from '../services/auth-service.js';
+import { PerfilService } from '../services/perfil-service.js';
+import { UsuarioService } from '../services/usuario-service.js';
 
 const CART_KEY = 'filo_web_cart_dop';
 const ORDERS_KEY = 'filo_web_orders_dop';
 const accountLayout = document.querySelector('.account-layout');
 let currentUser = null;
-let addresses = [];
-let editingAddress = null;
+let currentCustomer = null;
 let notificationTimer = null;
 
+/** Escapa texto del usuario antes de insertarlo en el HTML de la cuenta. */
 function escapeHtml(value = '') {
     return String(value).replace(/[&<>"']/g, (character) => ({
         '&': '&amp;',
@@ -18,6 +21,7 @@ function escapeHtml(value = '') {
     })[character]);
 }
 
+/** Muestra una notificación accesible y la oculta después de unos segundos. */
 function showMessage(message, type = 'success') {
     let notification = document.getElementById('account-notification');
     if (!notification) {
@@ -35,6 +39,7 @@ function showMessage(message, type = 'success') {
     notificationTimer = setTimeout(() => notification.classList.remove('visible'), 4000);
 }
 
+/** Lee una lista de localStorage y falla explícitamente si sus datos no son válidos. */
 function readStoredArray(key) {
     const raw = localStorage.getItem(key);
     if (!raw) return [];
@@ -46,10 +51,12 @@ function readStoredArray(key) {
     return value;
 }
 
+/** Guarda una lista serializada en localStorage. */
 function saveStoredArray(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
 }
 
+/** Muestra la sección seleccionada y sincroniza el estado activo del menú. */
 function showSection(id, button) {
     document.querySelectorAll('.account-section').forEach((section) => {
         section.style.display = section.id === id ? 'block' : 'none';
@@ -59,12 +66,10 @@ function showSection(id, button) {
     });
 }
 
+/** Copia el registro de public.usuarios a los campos de información personal y dirección. */
 function populateProfile() {
-    const metadata = currentUser.user_metadata || {};
-    const fullName = metadata.full_name || metadata.nombre_completo || '';
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-    const firstName = metadata.first_name || parts.shift() || '';
-    const lastName = metadata.last_name || parts.join(' ');
+    const firstName = currentCustomer.nombre || '';
+    const lastName = currentCustomer.apellido || '';
     const displayName = [firstName, lastName].filter(Boolean).join(' ') || currentUser.email;
 
     document.getElementById('account-name').textContent = displayName;
@@ -72,37 +77,16 @@ function populateProfile() {
     document.getElementById('nombre').value = firstName;
     document.getElementById('apellido').value = lastName;
     document.getElementById('correo').value = currentUser.email || '';
-    document.getElementById('telefono').value = metadata.phone || metadata.telefono || '';
+    document.getElementById('telefono').value = currentCustomer.telefono || '';
+    document.getElementById('provincia').value = currentCustomer.provincia || '';
+    document.getElementById('municipio').value = currentCustomer.municipio || '';
+    document.getElementById('sector').value = currentCustomer.sector || '';
+    document.getElementById('calle').value = currentCustomer.calle || '';
+    document.getElementById('numeroCasa').value = currentCustomer.numeroCasa || '';
+    document.getElementById('referencia').value = currentCustomer.referencia || '';
 }
 
-function renderAddresses() {
-    const list = document.getElementById('listaDirecciones');
-    if (addresses.length === 0) {
-        list.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-map-marker-alt"></i>
-                <h3>No tienes direcciones guardadas</h3>
-                <p>Agrega una dirección para recibir tus pedidos.</p>
-            </div>`;
-        return;
-    }
-
-    list.innerHTML = addresses.map((address, index) => `
-        <article class="address-card">
-            <div class="address-info">
-                <span class="address-tag">${index === 0 ? 'Dirección principal' : 'Dirección guardada'}</span>
-                <h3>${escapeHtml(address.nombre)}</h3>
-                <p><i class="fas fa-phone"></i>${escapeHtml(address.telefono)}</p>
-                <p><i class="fas fa-map-marker-alt"></i>${escapeHtml(address.provincia)}, ${escapeHtml(address.municipio)}</p>
-                <p><i class="fas fa-truck"></i>${escapeHtml(address.empresa)} · ${escapeHtml(address.sucursal)}</p>
-            </div>
-            <div class="address-actions">
-                <button class="btn-edit" type="button" data-edit-address="${index}"><i class="fas fa-edit"></i> Editar</button>
-                <button class="btn-delete" type="button" data-delete-address="${index}"><i class="fas fa-trash"></i> Eliminar</button>
-            </div>
-        </article>`).join('');
-}
-
+/** Dibuja el carrito local y calcula sus importes para la cuenta actual. */
 function renderCart() {
     const cart = readStoredArray(CART_KEY);
     const list = document.getElementById('listaCarrito');
@@ -143,6 +127,7 @@ function renderCart() {
     summary.style.display = 'block';
 }
 
+/** Muestra únicamente los pedidos locales asociados al ID del usuario autenticado. */
 function renderOrders() {
     const orders = readStoredArray(ORDERS_KEY)
         .filter((order) => order.customerId === currentUser.id);
@@ -174,29 +159,7 @@ function renderOrders() {
         </article>`).join('');
 }
 
-function openAddressForm(address = null, index = null) {
-    const form = document.getElementById('formDireccion');
-    editingAddress = index;
-    form.reset();
-    document.getElementById('tituloFormulario').textContent = address ? 'Editar dirección' : 'Agregar dirección';
-    if (address) {
-        document.getElementById('nombreDestinatario').value = address.nombre;
-        document.getElementById('telefonoDestinatario').value = address.telefono;
-        document.getElementById('provincia').value = address.provincia;
-        document.getElementById('municipio').value = address.municipio;
-        document.getElementById('empresaTransporte').value = address.empresa;
-        document.getElementById('sucursalDestino').value = address.sucursal;
-    }
-    document.getElementById('formularioDireccion').style.display = 'block';
-    document.getElementById('formularioDireccion').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function closeAddressForm() {
-    document.getElementById('formularioDireccion').style.display = 'none';
-    document.getElementById('formDireccion').reset();
-    editingAddress = null;
-}
-
+/** Protege la página y carga los datos de cuenta antes de mostrar la sección solicitada. */
 async function initializeAccount() {
     try {
         currentUser = await AuthService.obtenerUsuarioActual();
@@ -206,23 +169,29 @@ async function initializeAccount() {
             return;
         }
 
+        if (await PerfilService.tienePerfilActivo()) {
+            window.location.replace('../panel/dashboard.html');
+            return;
+        }
+
+        currentCustomer = await UsuarioService.obtenerUsuario(currentUser.id);
         accountLayout.hidden = false;
         populateProfile();
-        const savedAddresses = currentUser.user_metadata?.addresses || [];
-        if (!Array.isArray(savedAddresses)) {
-            throw new Error('Las direcciones guardadas en tu cuenta no tienen un formato válido.');
-        }
-        addresses = savedAddresses;
-        renderAddresses();
         renderCart();
         renderOrders();
-        showSection('personal', document.querySelector('[data-section="personal"]'));
+        const requestedSection = new URLSearchParams(window.location.search).get('section');
+        const initialButton = Array.from(
+            document.querySelectorAll('.menu-item[data-section]')
+        ).find((button) => button.dataset.section === requestedSection)
+            || document.querySelector('[data-section="personal"]');
+        showSection(initialButton.dataset.section, initialButton);
     } catch (error) {
         showMessage(error.message || 'No se pudo cargar tu cuenta.', 'error');
         if (accountLayout) accountLayout.style.display = 'none';
     }
 }
 
+// Conecta el menú de secciones y los formularios de datos personales y seguridad.
 document.querySelectorAll('.menu-item[data-section]').forEach((button) => {
     button.addEventListener('click', () => showSection(button.dataset.section, button));
 });
@@ -232,19 +201,36 @@ document.getElementById('formPersonal').addEventListener('submit', async (event)
     const firstName = document.getElementById('nombre').value.trim();
     const lastName = document.getElementById('apellido').value.trim();
     const phone = document.getElementById('telefono').value.trim();
+    const datosCliente = {
+        nombre: firstName,
+        apellido: lastName,
+        telefono: phone,
+        provincia: document.getElementById('provincia').value.trim(),
+        municipio: document.getElementById('municipio').value.trim(),
+        sector: document.getElementById('sector').value.trim(),
+        calle: document.getElementById('calle').value.trim(),
+        numero_casa: document.getElementById('numeroCasa').value.trim(),
+        referencia: document.getElementById('referencia').value.trim() || null
+    };
+    const requiredFields = [
+        datosCliente.nombre,
+        datosCliente.apellido,
+        datosCliente.telefono,
+        datosCliente.provincia,
+        datosCliente.municipio,
+        datosCliente.sector,
+        datosCliente.calle,
+        datosCliente.numero_casa
+    ];
+    if (requiredFields.some((value) => !value)) {
+        showMessage('Completa tus datos personales y tu dirección de envío.', 'error');
+        return;
+    }
 
     try {
-        currentUser = await AuthService.actualizarPerfil({
-            ...currentUser.user_metadata,
-            first_name: firstName,
-            last_name: lastName,
-            full_name: `${firstName} ${lastName}`.trim(),
-            nombre_completo: `${firstName} ${lastName}`.trim(),
-            phone,
-            telefono: phone
-        });
+        currentCustomer = await UsuarioService.actualizarUsuario(currentUser.id, datosCliente);
         populateProfile();
-        showMessage('Información personal actualizada.');
+        showMessage('Información personal y dirección actualizadas.');
     } catch (error) {
         showMessage(error.message || 'No se pudo actualizar tu información.', 'error');
     }
@@ -285,66 +271,6 @@ document.getElementById('formSeguridad').addEventListener('submit', async (event
     }
 });
 
-document.getElementById('btnAgregarDireccion').addEventListener('click', () => openAddressForm());
-document.getElementById('cancelarDireccion').addEventListener('click', closeAddressForm);
-
-document.getElementById('formDireccion').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const editing = editingAddress !== null;
-    const address = {
-        nombre: document.getElementById('nombreDestinatario').value.trim(),
-        telefono: document.getElementById('telefonoDestinatario').value.trim(),
-        provincia: document.getElementById('provincia').value.trim(),
-        municipio: document.getElementById('municipio').value.trim(),
-        empresa: document.getElementById('empresaTransporte').value,
-        sucursal: document.getElementById('sucursalDestino').value.trim()
-    };
-
-    const updatedAddresses = [...addresses];
-    if (editingAddress === null) updatedAddresses.push(address);
-    else updatedAddresses[editingAddress] = address;
-
-    try {
-        currentUser = await AuthService.actualizarPerfil({
-            ...currentUser.user_metadata,
-            addresses: updatedAddresses
-        });
-        addresses = updatedAddresses;
-        renderAddresses();
-        closeAddressForm();
-        showMessage(editing ? 'Dirección actualizada.' : 'Dirección guardada.');
-    } catch (error) {
-        showMessage(error.message || 'No se pudo guardar la dirección.', 'error');
-    }
-});
-
-document.getElementById('listaDirecciones').addEventListener('click', async (event) => {
-    const editButton = event.target.closest('[data-edit-address]');
-    if (editButton) {
-        const index = Number(editButton.dataset.editAddress);
-        openAddressForm(addresses[index], index);
-        return;
-    }
-
-    const deleteButton = event.target.closest('[data-delete-address]');
-    if (deleteButton) {
-        const index = Number(deleteButton.dataset.deleteAddress);
-        if (!window.confirm('¿Deseas eliminar esta dirección?')) return;
-        const updatedAddresses = addresses.filter((_, addressIndex) => addressIndex !== index);
-        try {
-            currentUser = await AuthService.actualizarPerfil({
-                ...currentUser.user_metadata,
-                addresses: updatedAddresses
-            });
-            addresses = updatedAddresses;
-            renderAddresses();
-            showMessage('Dirección eliminada.');
-        } catch (error) {
-            showMessage(error.message || 'No se pudo eliminar la dirección.', 'error');
-        }
-    }
-});
-
 document.getElementById('listaCarrito').addEventListener('click', (event) => {
     const deltaButton = event.target.closest('[data-cart-delta]');
     const removeButton = event.target.closest('[data-remove-cart-item]');
@@ -377,6 +303,21 @@ document.getElementById('irAlPago').addEventListener('click', () => {
     try {
         if (readStoredArray(CART_KEY).length === 0) {
             showMessage('Tu carrito está vacío.', 'error');
+            return;
+        }
+        const requiredFields = [
+            currentCustomer?.nombre,
+            currentCustomer?.apellido,
+            currentCustomer?.telefono,
+            currentCustomer?.provincia,
+            currentCustomer?.municipio,
+            currentCustomer?.sector,
+            currentCustomer?.calle,
+            currentCustomer?.numeroCasa
+        ];
+        if (requiredFields.some((value) => !String(value || '').trim())) {
+            showSection('personal', document.querySelector('[data-section="personal"]'));
+            showMessage('Completa tus datos personales y tu dirección antes de comprar.', 'error');
             return;
         }
         window.location.assign('catalogo.html?checkout=1');

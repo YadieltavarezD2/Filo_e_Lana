@@ -1,11 +1,33 @@
-// Inicialización del panel: primero monta el layout compartido y luego conecta los eventos.
-mountAdminLayout();
+// Valida que la sesión tenga un perfil administrativo activo antes de mostrar el panel.
+async function startAdminPanel(){
+  try{
+    const {AuthService}=await import('../services/auth-service.js');
+    const user=await AuthService.obtenerUsuarioActual();
+    if(!user){window.location.replace('../tienda/Login.html');return;}
+    const {PerfilService}=await import('../services/perfil-service.js');
+    if(!await PerfilService.tienePerfilActivo()){window.location.replace('../tienda/Mi_Cuenta.html');return;}
+    const {initializeProfileManagement,renderProfilesPage}=await import('./profile-management.js');
+    initializeProfileManagement(PerfilService);
+    window.renderProfilesPage=renderProfilesPage;
+    mountAdminLayout();
+    initializePanelUI();
+  }catch(error){
+    console.error('No se pudo verificar el acceso al panel:',error);
+    document.body.innerHTML='<main style="max-width:560px;margin:12vh auto;padding:24px;font:16px sans-serif"><h1>No se pudo verificar el acceso</h1><p>Intenta de nuevo más tarde o contacta con el administrador de la tienda.</p></main>';
+  }
+}
 
+startAdminPanel();
+
+function initializePanelUI(){
+
+/** Construye la URL de la página HTML independiente del módulo administrativo. */
 function moduleUrl(page){
     return `./${page}.html`;
 }
 
 // Navegación entre páginas HTML independientes.
+// Centraliza navegación y acciones para que las vistas puedan renderizarse dinámicamente.
 document.addEventListener('click',e=>{
   const page=e.target.closest('button[data-page]');
   if(page){
@@ -23,18 +45,6 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('input',e=>{if(e.target.matches('[data-search]'))filterRows(e.target.value);});
 document.addEventListener('change',e=>{
-  if(e.target.id==='roleSimulator'){
-    const role=state.roles.find(r=>r.id===Number(e.target.value));
-    if(!role)return;
-    state.session.roleId=role.id;saveState();
-    if(!can(activePage)){
-      const permitted=role.permissions.includes('dashboard')?'dashboard':(role.permissions[0]||'dashboard');
-      window.location.href=moduleUrl(permitted);
-    }else{
-      showPage(activePage,false);
-      toast(`Vista de demostración: ${role.name}.`);
-    }
-  }
   if(e.target.id==='f-type'){
     const q=document.getElementById('f-quantity');
     if(q){q.min=e.target.value==='AJUSTE'?'0':'1';const lab=document.querySelector('label[for="f-quantity"]');if(lab)lab.textContent=e.target.value==='AJUSTE'?'Nuevo stock final':'Cantidad';}
@@ -53,6 +63,7 @@ document.addEventListener('change',e=>{
   }
 });
 
+// Abre y cierra el menú lateral en pantallas pequeñas.
 const menuButton=document.getElementById('menuBtn');
 const sidebar=document.getElementById('sidebar');
 const sidebarBackdrop=document.getElementById('sidebarBackdrop');
@@ -78,8 +89,9 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-// Cada HTML declara su módulo mediante data-page en <html>.
+// Cada HTML declara su módulo mediante data-page en <html>; el rol limita la página inicial.
 const requested=document.documentElement.dataset.page||(location.hash||'').replace('#','');
 const initialPage=PAGE_NAMES[requested]&&can(requested)?requested:'dashboard';
 if(initialPage!==requested){window.location.replace(moduleUrl(initialPage));}
 else{showPage(initialPage,false);}
+}

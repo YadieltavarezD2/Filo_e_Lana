@@ -1,4 +1,5 @@
 
+/** Representa una línea de compra, incluyendo los datos del producto al momento del pedido. */
 export class DetallePedido {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

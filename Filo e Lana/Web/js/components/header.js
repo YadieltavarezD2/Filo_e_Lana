@@ -1,4 +1,7 @@
 
+import { AuthService } from "../services/auth-service.js";
+import { PerfilService } from "../services/perfil-service.js";
+
 /* =========================================================
    Filo e Lana - Header reutilizable
    Diseño basado en la referencia visual
@@ -40,12 +43,6 @@
                     <li>
                         <a href="catalogo.html" class="nav-btn" data-view="catalogo">
                             Catálogo
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="pedido.html" class="nav-btn" data-view="catalogo">
-                            Pedido
                         </a>
                     </li>
 
@@ -92,6 +89,12 @@
                        hidden>
                         Mi cuenta
                     </a>
+                    <a href="${projectRoot}pages/panel/dashboard.html"
+                       class="nav-btn"
+                       data-admin-panel-link
+                       hidden>
+                        Ir al panel
+                    </a>
 
                 </div>
 
@@ -99,6 +102,7 @@
         </header>
     `;
 
+    // Inserta el encabezado una sola vez y sincroniza los enlaces con la sesión actual.
     function initializeHeader() {
         const container = document.getElementById("header-container");
 
@@ -123,12 +127,14 @@
 
         const guestLinks = container.querySelector("[data-guest-auth-links]");
         const accountLink = container.querySelector("[data-account-link]");
+        const adminPanelLink = container.querySelector("[data-admin-panel-link]");
         if (guestLinks && accountLink) {
-            import("../services/auth-service.js")
-                .then(({ AuthService }) => AuthService.obtenerUsuarioActual())
-                .then(user => {
+            AuthService.obtenerUsuarioActual()
+                .then(async user => {
+                    const isStaff = user ? await PerfilService.tienePerfilActivo() : false;
                     guestLinks.hidden = Boolean(user);
-                    accountLink.hidden = !user;
+                    accountLink.hidden = !user || isStaff;
+                    if (adminPanelLink) adminPanelLink.hidden = !isStaff;
                 })
                 .catch(error => {
                     console.error("No se pudo comprobar la sesión de cliente:", error);

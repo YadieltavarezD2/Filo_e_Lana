@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { Pago } from '../entities/Pago.js';
 
+/** Consulta pagos y delega el procesamiento a la Edge Function correspondiente. */
 export class PagoService {
 
-    // Obtener pagos de un pedido
+    /** Lista los pagos de un pedido, del más reciente al más antiguo. */
     static async obtenerPagosPorPedido(pedidoId) {
         const { data, error } = await supabase
             .from('pagos')
@@ -17,7 +18,7 @@ export class PagoService {
         return data.map(p => new Pago(p));
     }
 
-    // Obtener un pago
+    /** Obtiene un pago por su identificador. */
     static async obtenerPago(id) {
         const { data, error } = await supabase
             .from('pagos')
@@ -30,7 +31,7 @@ export class PagoService {
         return new Pago(data);
     }
 
-    // Iniciar proceso de pago mediante Edge Function
+    /** Solicita el procesamiento del pago a la Edge Function procesar-pago. */
     static async procesarPago(datos) {
         const { data, error } = await supabase.functions.invoke(
             'procesar-pago',
@@ -42,7 +43,7 @@ export class PagoService {
         return data;
     }
 
-    // Consultar estado del pago
+    /** Consulta el registro actual del pago. */
     static async consultarEstado(pagoId) {
         const pago = await this.obtenerPago(pagoId);
 

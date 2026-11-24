@@ -273,6 +273,13 @@ a {
     margin-bottom: 25px;
 }
 
+.form-section-title {
+    margin: 8px 0 18px;
+    color: var(--azul-oscuro);
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+}
+
 .form-group {
     display: flex;
     flex-direction: column;

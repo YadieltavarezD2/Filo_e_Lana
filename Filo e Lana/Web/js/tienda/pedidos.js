@@ -1,3 +1,7 @@
+/**
+ * Control de pedidos del prototipo administrativo: filtra, muestra detalles y actualiza estados.
+ * Lee y guarda los pedidos con el adaptador local DB de data.js.
+ */
 (() => {
     const statusOptions = [
         ['PENDIENTE', 'Pendiente'],

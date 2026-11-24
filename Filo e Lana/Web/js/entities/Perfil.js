@@ -1,4 +1,5 @@
 
+/** Representa el perfil de acceso del personal y su rol dentro del panel. */
 export class Perfil {
     constructor(datos = {}) {
         this.id = datos.id ?? null;
