@@ -1,4 +1,5 @@
 
+/** Representa la información general del producto; las opciones de venta son variantes separadas. */
 export class Producto {
   constructor(datos = {}) {
     this.id = datos.id ?? null;

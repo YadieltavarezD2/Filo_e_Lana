@@ -1,3 +1,4 @@
+/** Operaciones locales del panel: inventario, exportaciones, respaldos y ajustes. */
 function nextId(items){return Math.max(0,...items.map(x=>Number(x.id)||0))+1}function nextVariantId(){return Math.max(0,...allVariants().map(v=>v.id))+1}
 
 function recordMovement(variantId,type,quantity,previous,next,reason,reference){if(!state.settings.history||quantity<=0)return;const user=currentUser();state.movements.push({id:nextId(state.movements),variantId,type,quantity,previous,next,reason,reference,user:user?`${user.name} ${user.surname}`:'Administrador',date:new Date().toISOString()})}

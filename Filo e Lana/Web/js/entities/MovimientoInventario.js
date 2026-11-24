@@ -1,4 +1,5 @@
 
+/** Describe una entrada, salida o ajuste de stock y su saldo antes y después. */
 export class MovimientoInventario {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

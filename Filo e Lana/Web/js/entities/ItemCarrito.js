@@ -1,6 +1,7 @@
 
 import { VarianteProducto } from "./VarianteProducto.js";
 
+/** Representa una línea del carrito y, si viene incluida, su variante de producto. */
 export class ItemCarrito {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

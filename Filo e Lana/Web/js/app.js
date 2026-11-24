@@ -1,9 +1,12 @@
 import { AuthService } from './services/auth-service.js';
+import { PerfilService } from './services/perfil-service.js';
+import { UsuarioService } from './services/usuario-service.js';
 
 /**
  * FiloConnect - Controlador de Aplicación Web de Compra (Vanilla JS)
  * Filo e Lana - Tienda Textil, Mercería y Kits
  * Moneda: Pesos Dominicanos (DOP / RD$)
+ * Coordina catálogo, detalle, carrito y checkout; los pedidos se guardan localmente.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -68,20 +71,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   resumeCheckoutAfterAuthentication();
 
+  /** Muestra enlaces distintos para visitantes, clientes y personal autenticado. */
   async function initAccountNavigation() {
     try {
       const user = await AuthService.obtenerUsuarioActual();
+      const isStaff = user ? await PerfilService.tienePerfilActivo() : false;
       document.querySelectorAll('[data-guest-auth-links]').forEach((links) => {
         links.hidden = Boolean(user);
       });
       document.querySelectorAll('[data-account-link]').forEach((link) => {
-        link.hidden = !user;
+        link.hidden = !user || isStaff;
+      });
+      document.querySelectorAll('[data-admin-panel-link]').forEach((link) => {
+        link.hidden = !isStaff;
       });
     } catch (error) {
       console.error('No se pudo comprobar la sesión de cliente:', error);
     }
   }
 
+  /** Reanuda el checkout al volver del login y exige una sesión antes de abrirlo. */
   async function resumeCheckoutAfterAuthentication() {
     const url = new URL(window.location.href);
     if (url.searchParams.get('checkout') !== '1') return;
@@ -101,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /** Envía al registro conservando la página y el checkout como destino de retorno. */
   function redirectToRegistration() {
     const returnUrl = new URL(window.location.href);
     returnUrl.searchParams.set('checkout', '1');
@@ -771,10 +781,39 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (await PerfilService.tienePerfilActivo()) {
+      window.location.assign('../panel/dashboard.html');
+      return;
+    }
+
+    const customer = await UsuarioService.obtenerUsuario(user.id);
+    const requiredCustomerData = [
+      customer.nombre,
+      customer.apellido,
+      customer.telefono,
+      customer.provincia,
+      customer.municipio,
+      customer.sector,
+      customer.calle,
+      customer.numeroCasa
+    ];
+    if (requiredCustomerData.some((value) => !String(value || '').trim())) {
+      showToast('Completa tus datos personales y tu dirección antes de comprar.', 'warning');
+      window.location.assign('Mi_Cuenta.html?section=personal');
+      return;
+    }
+
     const subtotal = cart.reduce((a, b) => a + (b.unitPrice * b.quantity), 0);
-    const metadata = user.user_metadata || {};
-    const customerName = metadata.full_name || metadata.nombre_completo || '';
-    const customerPhone = metadata.phone || metadata.telefono || '';
+    const customerName = [customer.nombre, customer.apellido].filter(Boolean).join(' ');
+    const customerPhone = customer.telefono;
+    const savedAddress = [
+      customer.calle,
+      customer.numeroCasa,
+      customer.sector,
+      customer.municipio,
+      customer.provincia,
+      customer.referencia
+    ].filter(Boolean).join(', ');
 
     checkoutModal.innerHTML = `
       <div class="modal-content" style="max-width: 600px; padding: 24px;" onclick="event.stopPropagation()">
@@ -813,9 +852,9 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div id="shipping-address-box" style="display:none; background:var(--bg-subtle); padding:12px; border-radius:var(--radius-sm); margin-bottom:16px;">
-            <label style="font-size:12px; font-weight:600;">Dirección de Envío:</label>
-            <input type="text" id="cust-address" class="form-control" style="margin-top:6px;" placeholder="Calle, número de casa/apto y sector">
-            <input type="text" id="cust-city" class="form-control" style="margin-top:6px;" placeholder="Ciudad / Provincia (Ej. Santo Domingo)">
+            <label style="font-size:12px; font-weight:600;">Dirección de envío guardada:</label>
+            <p style="margin:6px 0;">${escapeHtml(savedAddress)}</p>
+            <a href="Mi_Cuenta.html?section=personal" style="font-size:12px;">Editar en Mi cuenta</a>
           </div>
 
           <div class="form-group">
@@ -891,8 +930,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = document.getElementById('cust-email').value.trim();
       const delivery = deliverySelect.value;
       const payment = document.getElementById('cust-payment').value;
-      const address = document.getElementById('cust-address')?.value.trim() || '';
-      const city = document.getElementById('cust-city')?.value.trim() || 'Santo Domingo';
 
       const orderId = 'FILO-' + Math.floor(1000 + Math.random() * 9000);
       const fee = delivery === 'envio_nacional' ? 250.00 : 0;
@@ -905,7 +942,14 @@ document.addEventListener('DOMContentLoaded', () => {
         customerEmail: email,
         customerPhone: phone,
         deliveryType: delivery,
-        shippingAddress: delivery === 'envio_nacional' ? { street: address, city } : null,
+        shippingAddress: delivery === 'envio_nacional' ? {
+          street: customer.calle,
+          houseNumber: customer.numeroCasa,
+          sector: customer.sector,
+          municipality: customer.municipio,
+          province: customer.provincia,
+          reference: customer.referencia
+        } : null,
         paymentMethod: payment,
         items: [...cart],
         subtotal,

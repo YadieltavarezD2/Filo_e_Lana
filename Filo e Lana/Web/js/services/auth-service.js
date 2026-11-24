@@ -1,19 +1,35 @@
 
+/** Agrupa las operaciones de autenticación y perfil realizadas con Supabase Auth. */
 export class AuthService {
 
+    /** Carga la configuración de Supabase cuando se necesita una operación de Auth. */
     static async obtenerCliente() {
         const { supabase } = await import('../config/supabase.js');
         return supabase;
     }
 
-    // Registrar una cuenta de cliente
-    static async registrarCliente(email, password, nombreCompleto) {
+    /** Registra un cliente y entrega sus datos iniciales al trigger de public.usuarios. */
+    static async registrarCliente(email, password, datosCliente) {
         const supabase = await AuthService.obtenerCliente();
+        const nombreCompleto = `${datosCliente.nombre} ${datosCliente.apellido}`.trim();
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
                 data: {
+                    tipo_usuario: 'cliente',
+                    nombre: datosCliente.nombre,
+                    apellido: datosCliente.apellido,
+                    telefono: datosCliente.telefono,
+                    provincia: datosCliente.provincia,
+                    municipio: datosCliente.municipio,
+                    sector: datosCliente.sector,
+                    calle: datosCliente.calle,
+                    numero_casa: datosCliente.numeroCasa,
+                    referencia: datosCliente.referencia,
+                    first_name: datosCliente.nombre,
+                    last_name: datosCliente.apellido,
+                    phone: datosCliente.telefono,
                     full_name: nombreCompleto,
                     nombre_completo: nombreCompleto
                 }
@@ -25,7 +41,7 @@ export class AuthService {
         return data;
     }
 
-    // Iniciar sesión
+    /** Inicia sesión con correo y contraseña. */
     static async iniciarSesion(email, password) {
         const supabase = await AuthService.obtenerCliente();
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -38,7 +54,7 @@ export class AuthService {
         return data;
     }
 
-    // Cerrar sesión
+    /** Cierra la sesión activa en Supabase. */
     static async cerrarSesion() {
         const supabase = await AuthService.obtenerCliente();
         const { error } = await supabase.auth.signOut();
@@ -48,7 +64,7 @@ export class AuthService {
         return true;
     }
 
-    // Obtener sesión actual
+    /** Devuelve la sesión persistida en el navegador, o null si no hay una. */
     static async obtenerSesion() {
         const supabase = await AuthService.obtenerCliente();
         const { data, error } = await supabase.auth.getSession();
@@ -58,7 +74,7 @@ export class AuthService {
         return data.session;
     }
 
-    // Obtener usuario autenticado
+    /** Consulta la identidad autenticada; devuelve null cuando no hay sesión. */
     static async obtenerUsuarioActual() {
         const supabase = await AuthService.obtenerCliente();
         const { data, error } = await supabase.auth.getUser();
@@ -69,7 +85,7 @@ export class AuthService {
         return data.user;
     }
 
-    // Recuperar contraseña
+    /** Envía un correo de recuperación con retorno al formulario para cambiar la contraseña. */
     static async recuperarPassword(email) {
         const supabase = await AuthService.obtenerCliente();
         const redirectTo = new URL(
@@ -86,6 +102,7 @@ export class AuthService {
         return data;
     }
 
+    /** Actualiza los metadatos del usuario autenticado. */
     static async actualizarPerfil(datos) {
         const supabase = await AuthService.obtenerCliente();
         const { data, error } = await supabase.auth.updateUser({
@@ -97,6 +114,7 @@ export class AuthService {
         return data.user;
     }
 
+    /** Cambia la contraseña del usuario autenticado. */
     static async actualizarPassword(password) {
         const supabase = await AuthService.obtenerCliente();
         const { data, error } = await supabase.auth.updateUser({ password });

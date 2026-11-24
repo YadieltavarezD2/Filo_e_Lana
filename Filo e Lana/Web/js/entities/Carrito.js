@@ -1,6 +1,7 @@
 
 import { ItemCarrito } from "./ItemCarrito.js";
 
+/** Convierte un registro de carrito y sus artículos de Supabase al modelo de la tienda. */
 export class Carrito {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

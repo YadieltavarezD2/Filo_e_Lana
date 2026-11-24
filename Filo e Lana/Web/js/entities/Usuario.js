@@ -1,4 +1,5 @@
 
+/** Representa los datos de la tabla pública de usuarios; no sustituye la identidad de Supabase Auth. */
 export class Usuario {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

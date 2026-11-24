@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { Usuario } from '../entities/Usuario.js';
 
+/** Acceso a los registros de public.usuarios, sujetos a las políticas RLS activas. */
 export class UsuarioService {
 
-    // Obtener los usuarios que las políticas permitan consultar
+    /** Lista los usuarios que la sesión tiene permiso para consultar. */
     static async obtenerUsuarios() {
         const { data, error } = await supabase
             .from('usuarios')
@@ -16,7 +17,7 @@ export class UsuarioService {
         return data.map(u => new Usuario(u));
     }
 
-    // Obtener un usuario por su ID
+    /** Obtiene un usuario por su identificador. */
     static async obtenerUsuario(id) {
         const { data, error } = await supabase
             .from('usuarios')
@@ -29,7 +30,7 @@ export class UsuarioService {
         return new Usuario(data);
     }
 
-    // Crear registro de usuario
+    /** Inserta un registro en public.usuarios; no crea una identidad de Auth. */
     static async crearUsuario(usuario) {
         const { data, error } = await supabase
             .from('usuarios')
@@ -42,7 +43,7 @@ export class UsuarioService {
         return new Usuario(data);
     }
 
-    // Actualizar datos personales y dirección
+    /** Actualiza datos del registro público de usuario. */
     static async actualizarUsuario(id, usuario) {
         const { data, error } = await supabase
             .from('usuarios')
@@ -56,8 +57,7 @@ export class UsuarioService {
         return new Usuario(data);
     }
 
-    // Desactivar usuario
-    // Requiere una operación administrativa protegida
+    /** Desactiva un registro; la autorización debe estar protegida por RLS. */
     static async desactivarUsuario(id) {
         const { data, error } = await supabase
             .from('usuarios')

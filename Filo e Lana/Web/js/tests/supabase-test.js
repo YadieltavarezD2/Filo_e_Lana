@@ -1,6 +1,7 @@
 
 import { supabase } from '../config/supabase.js';
 
+// Prueba manual de conexión: consulta algunas categorías y muestra el resultado en consola.
 async function probarConexion() {
     try {
         const { data, error } = await supabase

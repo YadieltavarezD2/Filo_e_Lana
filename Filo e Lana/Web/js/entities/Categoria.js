@@ -1,4 +1,5 @@
 
+/** Representa una categoría del catálogo con los nombres de propiedad usados en JavaScript. */
 export class Categoria {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

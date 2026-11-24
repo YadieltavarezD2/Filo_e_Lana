@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { Producto } from '../entities/Producto.js';
 
+/** Lee y mantiene productos del catálogo en Supabase. */
 export class ProductoService {
 
-    // Catálogo de productos activos
+    /** Lista productos activos con su categoría. */
     static async obtenerProductos() {
         const { data, error } = await supabase
             .from('productos')
@@ -17,7 +18,7 @@ export class ProductoService {
         return data.map(p => new Producto(p));
     }
 
-    // Obtener producto y sus variantes
+    /** Obtiene un producto, su categoría y las variantes asociadas. */
     static async obtenerProducto(id) {
         const { data, error } = await supabase
             .from('productos')
@@ -34,7 +35,7 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Crear producto
+    /** Inserta un producto y devuelve el registro guardado. */
     static async crearProducto(producto) {
         const { data, error } = await supabase
             .from('productos')
@@ -47,7 +48,7 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Actualizar producto
+    /** Actualiza los datos indicados de un producto. */
     static async actualizarProducto(id, producto) {
         const { data, error } = await supabase
             .from('productos')
@@ -61,7 +62,7 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Desactivar producto
+    /** Desactiva un producto sin eliminar su registro. */
     static async desactivarProducto(id) {
         const { data, error } = await supabase
             .from('productos')
