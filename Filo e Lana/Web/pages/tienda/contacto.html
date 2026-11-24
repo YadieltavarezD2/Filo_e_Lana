@@ -1,349 +1,373 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Contacto | Filo e Lana</title>
 
-    <meta name="description"
-          content="Ponte en contacto con Filo e Lana. Estamos aquí para ayudarte con tus compras y proyectos de tejido.">
-
-    <!-- Tipografías -->
+    <!-- Fuentes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet">
-
-    <!-- CSS principal -->
+    <!-- Estilos del proyecto -->
     <link rel="stylesheet" href="../../css/tienda.css">
+
+    <style>
+        .contact-form-section {
+            padding: 60px 20px;
+        }
+
+        .contact-form-card {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 35px;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+        }
+
+        .contact-form-card h2 {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .contact-form-card > p {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .contact-field {
+            margin-bottom: 20px;
+        }
+
+        .contact-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .contact-field input,
+        .contact-field textarea {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .contact-field input:focus,
+        .contact-field textarea:focus {
+            outline: none;
+            border-color: #98745c;
+        }
+
+        .contact-field textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .contact-submit {
+            width: 100%;
+            cursor: pointer;
+            border: none;
+        }
+
+        .contact-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #contact-feedback {
+            margin-top: 18px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .contact-form-card {
+                padding: 22px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- HEADER GLOBAL -->
+    <!-- HEADER -->
     <div id="header-container"></div>
 
-
-    <!-- CONTENIDO PRINCIPAL -->
     <main>
 
         <!-- PRESENTACIÓN -->
         <section class="hero-section">
+            <div class="container hero-grid">
 
-            <div class="container">
+                <div>
+                    <span class="kicker">Estamos aquí para ayudarte</span>
 
-                <div class="hero-grid">
+                    <h1 class="hero-title">
+                        Hablemos de tus ideas
+                    </h1>
 
-                    <div>
+                    <p class="hero-desc">
+                        ¿Tienes alguna pregunta sobre nuestros productos,
+                        pedidos o servicios? Escríbenos y estaremos encantados
+                        de atenderte.
+                    </p>
 
-                        <div class="kicker">
-                            Filo e Lana · Estamos para ayudarte
-                        </div>
+                    <a href="#formulario-contacto" class="btn-primary">
+                        Enviar un mensaje
+                    </a>
+                </div>
 
-                        <h1 class="hero-title">
-                            ¡Hablemos de tus próximos proyectos!
-                        </h1>
-
-                        <p class="hero-desc">
-                            ¿Tienes alguna pregunta sobre nuestros productos,
-                            pedidos o talleres? Nos encantará escucharte.
-                            Escríbenos y estaremos encantados de ayudarte.
-                        </p>
-
-                        <a href="#formulario-contacto"
-                           class="btn-primary"
-                           style="display:inline-block; width:auto; text-decoration:none; padding:13px 24px;">
-                            Enviar un mensaje
-                        </a>
-
-                    </div>
-
-                    <div class="hero-image-wrap">
-
-                        <img src="../../assets/img/imagen principal.jpeg"
-                             alt="Materiales y herramientas de tejido">
-
-                        <div class="hero-overlay">
-                            <strong>Filo e Lana</strong>
-                            <span>Creando juntos, puntada a puntada.</span>
-                        </div>
-
-                    </div>
-
+                <div>
+                    <img
+                        src="../../assets/img/imagen principal.jpeg"
+                        alt="Filo e Lana"
+                        style="width:100%; height:100%; max-height:420px; object-fit:cover; border-radius:14px;"
+                    >
                 </div>
 
             </div>
-
         </section>
-
 
         <!-- INFORMACIÓN DE CONTACTO -->
         <section class="catalog-section">
-
             <div class="container">
 
-                <div class="section-head">
-                    <div>
-                        <div class="kicker">Información de contacto</div>
-                        <h2>¿Cómo puedes encontrarnos?</h2>
-                    </div>
+                <div style="text-align:center; margin-bottom:35px;">
+                    <span class="kicker">Ponte en contacto</span>
+                    <h2>¿Cómo podemos ayudarte?</h2>
                 </div>
 
                 <div class="products-grid">
 
                     <article class="product-card">
-
-                        <div class="card-body">
-
-                            <div>
-                                <div class="card-meta">Comunicación</div>
-                                <h3 class="card-title">Teléfono</h3>
-
-                                <p class="card-desc">
-                                    Comunícate con nuestro equipo para
-                                    resolver tus dudas.
-                                </p>
-                            </div>
-
-                            <div class="card-footer">
-                                <span class="price">WhatsApp</span>
-                            </div>
-
+                        <div style="padding:25px; text-align:center;">
+                            <h3>Teléfono / WhatsApp</h3>
+                            <p>Comunícate con nosotros para recibir atención.</p>
                         </div>
-
                     </article>
 
-
                     <article class="product-card">
-
-                        <div class="card-body">
-
-                            <div>
-                                <div class="card-meta">Ubicación</div>
-                                <h3 class="card-title">Nuestra tienda</h3>
-
-                                <p class="card-desc">
-                                    Visítanos y descubre nuestros materiales
-                                    y herramientas de tejido.
-                                </p>
-                            </div>
-
-                            <div class="card-footer">
-                                <span class="price">Santo Domingo, R.D.</span>
-                            </div>
-
+                        <div style="padding:25px; text-align:center;">
+                            <h3>Nuestra tienda</h3>
+                            <p>Santo Domingo, República Dominicana.</p>
                         </div>
-
                     </article>
 
-
                     <article class="product-card">
-
-                        <div class="card-body">
-
-                            <div>
-                                <div class="card-meta">Atención</div>
-                                <h3 class="card-title">Horario</h3>
-
-                                <p class="card-desc">
-                                    Lunes a sábado.
-                                    De 10:00 a. m. a 2:00 p. m.
-                                    y de 4:30 p. m. a 8:00 p. m.
-                                </p>
-                            </div>
-
-                            <div class="card-footer">
-                                <span class="price">Te esperamos</span>
-                            </div>
-
+                        <div style="padding:25px; text-align:center;">
+                            <h3>Horario de atención</h3>
+                            <p>Estamos disponibles para atender tus consultas.</p>
                         </div>
-
                     </article>
 
                 </div>
-
             </div>
-
         </section>
 
+        <!-- FORMULARIO -->
+        <section class="contact-form-section" id="formulario-contacto">
 
-        <!-- FORMULARIO DE CONTACTO -->
-        <section class="catalog-section" id="formulario-contacto">
+            <div class="contact-form-card">
 
-            <div class="container">
+                <span class="kicker" style="display:block; text-align:center;">
+                    Escríbenos
+                </span>
 
-                <div class="section-head">
-                    <div>
-                        <div class="kicker">Envíanos un mensaje</div>
-                        <h2>Estamos para escucharte</h2>
+                <h2>Envíanos un mensaje</h2>
 
-                        <p style="color:var(--color-text-muted); margin-top:8px;">
-                            Completa el formulario y cuéntanos cómo podemos ayudarte.
-                        </p>
+                <p>
+                    Completa el formulario y recibiremos tu mensaje directamente
+                    en nuestro correo electrónico.
+                </p>
+
+                <form id="contact-form">
+
+                    <div class="contact-field">
+                        <label for="contact-name">Nombre completo</label>
+                        <input
+                            type="text"
+                            id="contact-name"
+                            name="nombre"
+                            placeholder="Escribe tu nombre"
+                            maxlength="100"
+                            required
+                        >
                     </div>
-                </div>
 
+                    <div class="contact-field">
+                        <label for="contact-email">Correo electrónico</label>
+                        <input
+                            type="email"
+                            id="contact-email"
+                            name="correo"
+                            placeholder="ejemplo@correo.com"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
 
-                <div style="
-                    max-width:750px;
-                    margin:0 auto;
-                    padding:30px;
-                    background:var(--bg-card);
-                    border:1px solid var(--border-color);
-                    border-radius:var(--radius-lg);
-                    box-shadow:var(--shadow-sm);
-                ">
+                    <div class="contact-field">
+                        <label for="contact-subject">Asunto</label>
+                        <input
+                            type="text"
+                            id="contact-subject"
+                            name="asunto"
+                            placeholder="¿Sobre qué deseas consultarnos?"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
 
-                    <form id="contact-form">
+                    <div class="contact-field">
+                        <label for="contact-message">Mensaje</label>
+                        <textarea
+                            id="contact-message"
+                            name="mensaje"
+                            placeholder="Escribe tu mensaje aquí..."
+                            maxlength="3000"
+                            required
+                        ></textarea>
+                    </div>
 
-                        <div class="form-group">
+                    <button
+                        type="submit"
+                        class="btn-primary contact-submit"
+                        id="contact-submit"
+                    >
+                        Enviar mensaje
+                    </button>
 
-                            <label for="contact-name">Nombre completo</label>
+                    <p id="contact-feedback" role="status" aria-live="polite"></p>
 
-                            <input
-                                type="text"
-                                id="contact-name"
-                                class="form-control"
-                                placeholder="Escribe tu nombre"
-                                required>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="contact-email">Correo electrónico</label>
-
-                            <input
-                                type="email"
-                                id="contact-email"
-                                class="form-control"
-                                placeholder="ejemplo@correo.com"
-                                required>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="contact-subject">Asunto</label>
-
-                            <select
-                                id="contact-subject"
-                                class="form-control"
-                                required>
-
-                                <option value="">Selecciona un asunto</option>
-                                <option value="Consulta sobre productos">Consulta sobre productos</option>
-                                <option value="Estado de mi pedido">Estado de mi pedido</option>
-                                <option value="Información sobre talleres">Información sobre talleres</option>
-                                <option value="Otro">Otro</option>
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="contact-message">Tu mensaje</label>
-
-                            <textarea
-                                id="contact-message"
-                                class="form-control"
-                                rows="6"
-                                placeholder="Cuéntanos en qué podemos ayudarte..."
-                                required></textarea>
-
-                        </div>
-
-
-                        <button type="submit"
-                                class="btn-primary"
-                                style="padding:14px;">
-                            Enviar mensaje
-                        </button>
-
-                        <p id="contact-feedback"
-                           style="margin-top:15px; font-size:13px; color:var(--color-text-muted);">
-                        </p>
-
-                    </form>
-
-                </div>
+                </form>
 
             </div>
-
         </section>
 
+        <!-- LLAMADA A LA ACCIÓN -->
+        <section class="catalog-section">
+            <div class="container" style="text-align:center; padding:35px 20px;">
+                <h2>Descubre nuestros productos</h2>
 
-        <!-- LLAMADO FINAL -->
-        <section style="padding:30px 0 70px;">
+                <p>
+                    Explora nuestro catálogo y encuentra lo que necesitas.
+                </p>
 
-            <div class="container">
-
-                <div style="
-                    text-align:center;
-                    padding:45px 25px;
-                    background:var(--bg-subtle);
-                    border:1px solid var(--border-color);
-                    border-radius:var(--radius-lg);
-                ">
-
-                    <h2 style="font-family:var(--font-serif);">
-                        ¡Gracias por elegir Filo e Lana!
-                    </h2>
-
-                    <p style="
-                        color:var(--color-text-muted);
-                        margin:12px auto 22px;
-                        max-width:550px;
-                    ">
-                        Cada proyecto comienza con una idea.
-                        Nosotros te ayudamos a convertirla en algo especial.
-                    </p>
-
-                    <a href="catalogo.html"
-                       class="btn-primary"
-                       style="display:inline-block; width:auto; text-decoration:none; padding:12px 24px;">
-                        Explorar catálogo
-                    </a>
-
-                </div>
-
+                <a href="catalogo.html" class="btn-primary">
+                    Ver catálogo
+                </a>
             </div>
-
         </section>
 
     </main>
 
-
-    <!-- FOOTER GLOBAL -->
+    <!-- FOOTER -->
     <div id="footer-container"></div>
 
+    <!-- COMPONENTES DEL PROYECTO -->
+    <script src="../../js/components/header.js"></script>
+    <script src="../../js/components/footer.js"></script>
 
-    <!-- VALIDACIÓN DEL FORMULARIO -->
+    <!-- EMAILJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
     <script>
-        document.getElementById("contact-form").addEventListener("submit", function(event) {
+        document.addEventListener("DOMContentLoaded", function () {
 
-            event.preventDefault();
+            // =========================================
+            // CONFIGURACIÓN DE EMAILJS
+            // =========================================
 
+            const EMAILJS_PUBLIC_KEY = "_7_deb1zkj7yU8nXp";
+            const EMAILJS_SERVICE_ID = "service_i0dd7eu";
+            const EMAILJS_TEMPLATE_ID = "template_kmt2j7m";
+
+            // =========================================
+            // ELEMENTOS DEL FORMULARIO
+            // =========================================
+
+            const form = document.getElementById("contact-form");
             const feedback = document.getElementById("contact-feedback");
+            const submitButton = document.getElementById("contact-submit");
 
-            feedback.textContent =
-                "El formulario está validado, pero todavía necesita conectarse a un servicio de envío para que podamos recibir tu mensaje.";
+            // Inicializar EmailJS
+            emailjs.init({
+                publicKey: EMAILJS_PUBLIC_KEY
+            });
+
+            // =========================================
+            // ENVIAR MENSAJE
+            // =========================================
+
+            form.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                const nombre = document.getElementById("contact-name").value.trim();
+                const correo = document.getElementById("contact-email").value.trim();
+                const asunto = document.getElementById("contact-subject").value.trim();
+                const mensaje = document.getElementById("contact-message").value.trim();
+
+                if (!nombre || !correo || !asunto || !mensaje) {
+                    feedback.textContent = "Completa todos los campos.";
+                    feedback.style.color = "#c0392b";
+                    return;
+                }
+
+                const parametros = {
+                    nombre: nombre,
+                    correo: correo,
+                    asunto: asunto,
+                    mensaje: mensaje,
+                    time: new Date().toLocaleString("es-DO")
+                };
+
+                submitButton.disabled = true;
+                submitButton.textContent = "Enviando...";
+                feedback.textContent = "";
+
+                try {
+
+                    await emailjs.send(
+                        EMAILJS_SERVICE_ID,
+                        EMAILJS_TEMPLATE_ID,
+                        parametros
+                    );
+
+                    feedback.textContent =
+                        "¡Tu mensaje fue enviado correctamente! Gracias por contactarnos.";
+
+                    feedback.style.color = "#27834a";
+
+                    form.reset();
+
+                } catch (error) {
+
+                    console.error("Error al enviar el mensaje:", error);
+
+                    feedback.textContent =
+                        "No se pudo enviar el mensaje. Inténtalo nuevamente.";
+
+                    feedback.style.color = "#c0392b";
+
+                } finally {
+
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Enviar mensaje";
+
+                }
+
+            });
 
         });
     </script>
-
-
-    <!-- COMPONENTES REUTILIZABLES -->
-    <script src="../../js/components/header.js"></script>
-    <script src="../../js/components/footer.js"></script>
 
 </body>
 </html>
