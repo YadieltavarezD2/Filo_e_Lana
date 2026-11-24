@@ -4,18 +4,12 @@ import { VarianteService } from "../services/variante-service.js";
 // Variantes cargadas en memoria.
 let variantesCargadas = [];
 
-// Producto al que pertenecen las variantes cargadas.
-let productoActualId = null;
-
 /**
  * Carga las variantes activas de un producto.
  */
 export async function cargarVariantes(productoId) {
     try {
-        productoActualId = productoId;
-
-        variantesCargadas =
-            await VarianteService.obtenerVariantes(productoId);
+        variantesCargadas = await VarianteService.obtenerVariantes(productoId);
 
         return variantesCargadas;
 
@@ -51,7 +45,9 @@ export function obtenerVariantesCargadas() {
 export function buscarVariantes(texto) {
     const busqueda = texto.trim().toLowerCase();
 
-    if (!busqueda) return variantesCargadas;
+    if (!busqueda) {
+        return variantesCargadas;
+    }
 
     return variantesCargadas.filter(variante =>
         (variante.color ?? "").toLowerCase().includes(busqueda) ||
@@ -76,14 +72,9 @@ export function filtrarVariantesPorStock(disponibles = true) {
  */
 export async function crearVariante(datos) {
     try {
-        const nuevaVariante =
-            await VarianteService.crearVariante(datos);
+        const nuevaVariante = await VarianteService.crearVariante(datos);
 
-        if (
-            String(nuevaVariante.productoId) ===
-            String(productoActualId) &&
-            nuevaVariante.estado
-        ) {
+        if (nuevaVariante.productoId === variantesCargadas[0]?.productoId) {
             variantesCargadas.push(nuevaVariante);
         }
 
@@ -103,17 +94,11 @@ export async function actualizarVariante(id, datos) {
         const varianteActualizada =
             await VarianteService.actualizarVariante(id, datos);
 
-        variantesCargadas = variantesCargadas.filter(
-            variante => variante.id !== varianteActualizada.id
+        variantesCargadas = variantesCargadas.map(variante =>
+            variante.id === varianteActualizada.id
+                ? varianteActualizada
+                : variante
         );
-
-        if (
-            varianteActualizada.estado &&
-            String(varianteActualizada.productoId) ===
-            String(productoActualId)
-        ) {
-            variantesCargadas.push(varianteActualizada);
-        }
 
         return varianteActualizada;
 
@@ -142,4 +127,3 @@ export async function desactivarVariante(id) {
         throw error;
     }
 }
-

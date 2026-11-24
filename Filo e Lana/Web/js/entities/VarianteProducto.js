@@ -17,17 +17,15 @@ export class VarianteProducto {
         this.imagenUrl = datos.imagen_url ?? null;
         this.estado = datos.estado ?? true;
 
-        // Información básica del producto, si viene relacionada.
+        // Producto al que pertenece esta variante.
         this.producto = datos.productos
-            ? {
-                id: datos.productos.id,
-                nombre: datos.productos.nombre
-            }
+            ? new Producto(datos.productos)
             : null;
 
         this.creadoEn = datos.creado_en ?? null;
         this.actualizadoEn = datos.actualizado_en ?? null;
     }
+}
 }
 
 

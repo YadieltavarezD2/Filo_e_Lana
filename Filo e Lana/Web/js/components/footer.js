@@ -55,7 +55,7 @@
                         <h4>Explora</h4>
 
                         <ul>
-                            <li><a href="${projectRoot}pages/tienda/index.html" data-view="inicio">Inicio</a></li>
+                            <li><a href="${projectRoot}index.html" data-view="inicio">Inicio</a></li>
                             <li><a href="${projectRoot}pages/tienda/catalogo.html" data-view="catalogo">Catálogo</a></li>
                             <li><a href="${projectRoot}pages/tienda/nosotros.html" data-view="nosotros">Sobre nosotros</a></li>
                             <li><a href="${projectRoot}pages/tienda/contacto.html" data-view="contacto">Contacto</a></li>
