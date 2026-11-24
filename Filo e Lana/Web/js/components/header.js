@@ -44,12 +44,6 @@
                     </li>
 
                     <li>
-                        <a href="pedido.html" class="nav-btn" data-view="catalogo">
-                            Pedido
-                        </a>
-                    </li>
-
-                    <li>
                         <a href="nosotros.html" class="nav-btn" data-view="nosotros">
                             Nosotros
                         </a>
