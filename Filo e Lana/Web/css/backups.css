@@ -1,0 +1,287 @@
+
+/* =========================================================
+   Filo e Lana - Copias de seguridad
+   Ubicación: Web/css/backups.css
+   ========================================================= */
+
+.backups-page {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+.backups-header {
+    margin-bottom: 28px;
+}
+
+.backups-header .eyebrow {
+    color: #98745f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+
+.backups-header h1 {
+    margin: 0 0 9px;
+    color: #352b28;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.backups-header p {
+    margin: 0;
+    color: #817873;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.backups-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.backup-stat {
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #eee7e2;
+    border-radius: 13px;
+}
+
+.backup-stat span {
+    display: block;
+    color: #887e78;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.backup-stat strong {
+    display: block;
+    color: #493b35;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.backups-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.backup-card {
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #eee7e2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(70, 48, 35, .035);
+}
+
+.backup-card-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 12px;
+    background: #f5eeea;
+    color: #795548;
+    font-size: 22px;
+}
+
+.backup-card h2 {
+    margin: 0 0 10px;
+    color: #40332e;
+    font-size: 18px;
+}
+
+.backup-card p {
+    margin: 0 0 20px;
+    color: #817873;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.backup-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 9px;
+    background: #795548;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.backup-button:hover {
+    background: #604237;
+}
+
+.backup-button:active {
+    transform: scale(.99);
+}
+
+.backup-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.backup-button.secondary {
+    background: #eee7e2;
+    color: #604237;
+}
+
+.backup-button.secondary:hover {
+    background: #e5d9d1;
+}
+
+.backup-file-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #645750;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.backup-file {
+    display: block;
+    width: 100%;
+    margin-bottom: 17px;
+    padding: 11px;
+    border: 1px dashed #d8c9bf;
+    border-radius: 9px;
+    background: #faf8f6;
+    color: #75675f;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.backup-warning {
+    margin-top: 23px;
+    padding: 16px 18px;
+    border-left: 4px solid #c58b45;
+    border-radius: 8px;
+    background: #fff8ed;
+    color: #795b32;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.backup-status {
+    display: none;
+    margin-top: 20px;
+    padding: 15px 17px;
+    border: 1px solid #e9e1da;
+    border-radius: 9px;
+    background: #f7f4f1;
+    color: #604f45;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.backup-status.visible {
+    display: block;
+}
+
+.backup-status.error {
+    border-color: #f1cccc;
+    background: #fff1f1;
+    color: #b42318;
+}
+
+.backup-status.success {
+    border-color: #cce8d5;
+    background: #effaf2;
+    color: #18743a;
+}
+
+@media (max-width: 850px) {
+    .backups-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .backups-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .backups-page {
+        padding: 20px 15px;
+    }
+
+    .backups-header h1 {
+        font-size: 23px;
+    }
+
+    .backup-card {
+        padding: 20px;
+    }
+
+    .backup-stat {
+        padding: 15px;
+    }
+
+    .backup-stat strong {
+        font-size: 21px;
+    }
+}
+
+/* Selector de archivo - Copias de seguridad */
+.backup-file {
+    display: none;
+}
+
+.backup-file-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    margin: 18px 0 12px;
+    border: 1.5px dashed #b58a68;
+    border-radius: 12px;
+    background: #faf5f0;
+    color: #805b40;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.backup-file-label::before {
+    content: "↑";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #ead9ca;
+    color: #805b40;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.backup-file-label:hover {
+    background: #f1e5da;
+    border-color: #805b40;
+    transform: translateY(-2px);
+}
+
+.backup-file:focus-visible + .backup-file-label {
+    outline: 3px solid #c9a486;
+    outline-offset: 3px;
+}
