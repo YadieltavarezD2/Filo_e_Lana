@@ -1,12 +1,12 @@
 import { AuthService } from '../services/auth-service.js';
+import { UsuarioService } from '../services/usuario-service.js';
 
 const CART_KEY = 'filo_web_cart_dop';
 const ORDERS_KEY = 'filo_web_orders_dop';
 const accountLayout = document.querySelector('.account-layout');
 let currentUser = null;
-let addresses = [];
-let editingAddress = null;
 let notificationTimer = null;
+let currentUsuario = null;
 
 function escapeHtml(value = '') {
     return String(value).replace(/[&<>"']/g, (character) => ({
@@ -57,51 +57,108 @@ function showSection(id, button) {
     document.querySelectorAll('.menu-item[data-section]').forEach((item) => {
         item.classList.toggle('active', item === button);
     });
+    
+}
+document.querySelectorAll('.menu-item[data-section]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const sectionId = button.dataset.section;
+
+        showSection(sectionId, button);
+    });
+});
+
+function configurarNavegacion() {
+    const menu = document.querySelector('.account-menu');
+
+    if (!menu) return;
+
+    menu.addEventListener('click', (event) => {
+        // Detectar el botón aunque se haga clic en su icono o texto.
+        const button = event.target.closest('.menu-item[data-section]');
+
+        if (!button) return;
+
+        const sectionId = button.dataset.section;
+
+        showSection(sectionId, button);
+    });
 }
 
-function populateProfile() {
-    const metadata = currentUser.user_metadata || {};
-    const fullName = metadata.full_name || metadata.nombre_completo || '';
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-    const firstName = metadata.first_name || parts.shift() || '';
-    const lastName = metadata.last_name || parts.join(' ');
-    const displayName = [firstName, lastName].filter(Boolean).join(' ') || currentUser.email;
 
-    document.getElementById('account-name').textContent = displayName;
-    document.getElementById('account-email').textContent = currentUser.email || '';
-    document.getElementById('nombre').value = firstName;
-    document.getElementById('apellido').value = lastName;
+function populateProfile(usuario) {
+    document.getElementById('account-name').textContent =
+        `${usuario.nombre} ${usuario.apellido || ''}`.trim();
+
+    document.getElementById('account-email').textContent =
+        currentUser.email || '';
+
+    document.getElementById('nombre').value = usuario.nombre || '';
+    document.getElementById('apellido').value = usuario.apellido || '';
     document.getElementById('correo').value = currentUser.email || '';
-    document.getElementById('telefono').value = metadata.phone || metadata.telefono || '';
+    document.getElementById('telefono').value = usuario.telefono || '';
 }
+
 
 function renderAddresses() {
     const list = document.getElementById('listaDirecciones');
-    if (addresses.length === 0) {
+    const address = currentUsuario;
+
+    const hasAddress = address && (
+        address.provincia ||
+        address.municipio ||
+        address.sector ||
+        address.calle ||
+        address.numeroCasa ||
+        address.referencia
+    );
+
+    if (!hasAddress) {
         list.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-map-marker-alt"></i>
-                <h3>No tienes direcciones guardadas</h3>
+                <h3>No tienes una dirección guardada</h3>
                 <p>Agrega una dirección para recibir tus pedidos.</p>
-            </div>`;
+            </div>
+        `;
         return;
     }
 
-    list.innerHTML = addresses.map((address, index) => `
+    list.innerHTML = `
         <article class="address-card">
             <div class="address-info">
-                <span class="address-tag">${index === 0 ? 'Dirección principal' : 'Dirección guardada'}</span>
-                <h3>${escapeHtml(address.nombre)}</h3>
-                <p><i class="fas fa-phone"></i>${escapeHtml(address.telefono)}</p>
-                <p><i class="fas fa-map-marker-alt"></i>${escapeHtml(address.provincia)}, ${escapeHtml(address.municipio)}</p>
-                <p><i class="fas fa-truck"></i>${escapeHtml(address.empresa)} · ${escapeHtml(address.sucursal)}</p>
+                <span class="address-tag">Dirección principal</span>
+
+                <h3>${escapeHtml(address.calle || 'Sin calle')}</h3>
+
+                <p>${escapeHtml(address.numeroCasa || '')}</p>
+                <p>${escapeHtml(address.sector || '')}</p>
+
+                <p>
+                    ${escapeHtml(address.municipio || '')},
+                    ${escapeHtml(address.provincia || '')}
+                </p>
+
+                <p>${escapeHtml(address.referencia || '')}</p>
             </div>
+
             <div class="address-actions">
-                <button class="btn-edit" type="button" data-edit-address="${index}"><i class="fas fa-edit"></i> Editar</button>
-                <button class="btn-delete" type="button" data-delete-address="${index}"><i class="fas fa-trash"></i> Eliminar</button>
+                <button class="btn-edit" type="button" data-edit-address>
+                    <i class="fas fa-edit"></i> Editar
+                </button>
             </div>
-        </article>`).join('');
+        </article>
+    `;
 }
+
+
+function closeAddressForm() {
+    document.getElementById('formDireccion').reset();
+
+    document.getElementById('formularioDireccion').style.display = 'none';
+}
+
+
+
 
 function renderCart() {
     const cart = readStoredArray(CART_KEY);
@@ -174,81 +231,105 @@ function renderOrders() {
         </article>`).join('');
 }
 
-function openAddressForm(address = null, index = null) {
+function openAddressForm() {
     const form = document.getElementById('formDireccion');
-    editingAddress = index;
+
     form.reset();
-    document.getElementById('tituloFormulario').textContent = address ? 'Editar dirección' : 'Agregar dirección';
-    if (address) {
-        document.getElementById('nombreDestinatario').value = address.nombre;
-        document.getElementById('telefonoDestinatario').value = address.telefono;
-        document.getElementById('provincia').value = address.provincia;
-        document.getElementById('municipio').value = address.municipio;
-        document.getElementById('empresaTransporte').value = address.empresa;
-        document.getElementById('sucursalDestino').value = address.sucursal;
-    }
+
+    document.getElementById('tituloFormulario').textContent = 'Editar dirección';
+
+    document.getElementById('provincia').value = currentUsuario.provincia || '';
+    document.getElementById('municipio').value = currentUsuario.municipio || '';
+    document.getElementById('sector').value = currentUsuario.sector || '';
+    document.getElementById('calle').value = currentUsuario.calle || '';
+    document.getElementById('numeroCasa').value = currentUsuario.numeroCasa || '';
+    document.getElementById('referencia').value = currentUsuario.referencia || '';
+
     document.getElementById('formularioDireccion').style.display = 'block';
-    document.getElementById('formularioDireccion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    document.getElementById('formularioDireccion')
+        .scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function closeAddressForm() {
-    document.getElementById('formularioDireccion').style.display = 'none';
-    document.getElementById('formDireccion').reset();
-    editingAddress = null;
-}
 
 async function initializeAccount() {
     try {
+        // 1. Comprobar si existe una sesión
         currentUser = await AuthService.obtenerUsuarioActual();
+
         if (!currentUser) {
             const returnTo = `${window.location.pathname}${window.location.search}`;
             window.location.replace(`Login.html?returnTo=${encodeURIComponent(returnTo)}`);
             return;
         }
 
-        accountLayout.hidden = false;
-        populateProfile();
-        const savedAddresses = currentUser.user_metadata?.addresses || [];
-        if (!Array.isArray(savedAddresses)) {
-            throw new Error('Las direcciones guardadas en tu cuenta no tienen un formato válido.');
+        // 2. Obtener los datos del usuario desde public.usuarios
+        currentUsuario = await UsuarioService.obtenerMiUsuario();
+
+        if (!currentUsuario) {
+            throw new Error('No se encontraron tus datos de usuario.');
         }
-        addresses = savedAddresses;
+
+        // 3. Mostrar la página de cuenta
+        accountLayout.hidden = false;
+
+        // 4. Mostrar los datos personales
+        populateProfile(currentUsuario);
+
+        // 5. Mostrar la dirección principal
         renderAddresses();
+
+        // 6. Cargar carrito e historial de pedidos
         renderCart();
         renderOrders();
-        showSection('personal', document.querySelector('[data-section="personal"]'));
+
+        // 7. Mostrar la sección personal inicialmente
+        showSection(
+            'personal',
+            document.querySelector('[data-section="personal"]')
+        );
+
     } catch (error) {
-        showMessage(error.message || 'No se pudo cargar tu cuenta.', 'error');
-        if (accountLayout) accountLayout.style.display = 'none';
+        console.error('Error al inicializar Mi Cuenta:', error);
+
+        showMessage(
+            error.message || 'No se pudo cargar tu cuenta.',
+            'error'
+        );
+
+        if (accountLayout) {
+            accountLayout.style.display = 'none';
+        }
     }
 }
 
-document.querySelectorAll('.menu-item[data-section]').forEach((button) => {
-    button.addEventListener('click', () => showSection(button.dataset.section, button));
-});
 
 document.getElementById('formPersonal').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const firstName = document.getElementById('nombre').value.trim();
-    const lastName = document.getElementById('apellido').value.trim();
-    const phone = document.getElementById('telefono').value.trim();
+
+    const datos = {
+        nombre: document.getElementById('nombre').value.trim(),
+        apellido: document.getElementById('apellido').value.trim(),
+        telefono: document.getElementById('telefono').value.trim()
+    };
 
     try {
-        currentUser = await AuthService.actualizarPerfil({
-            ...currentUser.user_metadata,
-            first_name: firstName,
-            last_name: lastName,
-            full_name: `${firstName} ${lastName}`.trim(),
-            nombre_completo: `${firstName} ${lastName}`.trim(),
-            phone,
-            telefono: phone
-        });
-        populateProfile();
-        showMessage('Información personal actualizada.');
+        currentUsuario = await UsuarioService.actualizarMisDatos(datos);
+
+        populateProfile(currentUsuario);
+
+        showMessage('Información personal actualizada correctamente.');
+
     } catch (error) {
-        showMessage(error.message || 'No se pudo actualizar tu información.', 'error');
+        console.error('Error al actualizar información personal:', error);
+
+        showMessage(
+            error.message || 'No se pudieron guardar tus datos.',
+            'error'
+        );
     }
 });
+
 
 document.getElementById('formSeguridad').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -285,65 +366,61 @@ document.getElementById('formSeguridad').addEventListener('submit', async (event
     }
 });
 
-document.getElementById('btnAgregarDireccion').addEventListener('click', () => openAddressForm());
-document.getElementById('cancelarDireccion').addEventListener('click', closeAddressForm);
+// Abrir formulario de dirección
+document.getElementById('btnAgregarDireccion')
+    .addEventListener('click', openAddressForm);
 
-document.getElementById('formDireccion').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const editing = editingAddress !== null;
-    const address = {
-        nombre: document.getElementById('nombreDestinatario').value.trim(),
-        telefono: document.getElementById('telefonoDestinatario').value.trim(),
-        provincia: document.getElementById('provincia').value.trim(),
-        municipio: document.getElementById('municipio').value.trim(),
-        empresa: document.getElementById('empresaTransporte').value,
-        sucursal: document.getElementById('sucursalDestino').value.trim()
-    };
 
-    const updatedAddresses = [...addresses];
-    if (editingAddress === null) updatedAddresses.push(address);
-    else updatedAddresses[editingAddress] = address;
+// Cancelar formulario
+const btnCancelarDireccion = document.getElementById('cancelarDireccion');
 
-    try {
-        currentUser = await AuthService.actualizarPerfil({
-            ...currentUser.user_metadata,
-            addresses: updatedAddresses
-        });
-        addresses = updatedAddresses;
-        renderAddresses();
-        closeAddressForm();
-        showMessage(editing ? 'Dirección actualizada.' : 'Dirección guardada.');
-    } catch (error) {
-        showMessage(error.message || 'No se pudo guardar la dirección.', 'error');
-    }
-});
+if (btnCancelarDireccion) {
+    btnCancelarDireccion.addEventListener('click', closeAddressForm);
+}
 
-document.getElementById('listaDirecciones').addEventListener('click', async (event) => {
-    const editButton = event.target.closest('[data-edit-address]');
-    if (editButton) {
-        const index = Number(editButton.dataset.editAddress);
-        openAddressForm(addresses[index], index);
-        return;
-    }
 
-    const deleteButton = event.target.closest('[data-delete-address]');
-    if (deleteButton) {
-        const index = Number(deleteButton.dataset.deleteAddress);
-        if (!window.confirm('¿Deseas eliminar esta dirección?')) return;
-        const updatedAddresses = addresses.filter((_, addressIndex) => addressIndex !== index);
+// Guardar dirección
+document.getElementById('formDireccion')
+    .addEventListener('submit', async (event) => {
+
+        event.preventDefault();
+
+        const datos = {
+            provincia: document.getElementById('provincia').value.trim(),
+            municipio: document.getElementById('municipio').value.trim(),
+            sector: document.getElementById('sector').value.trim(),
+            calle: document.getElementById('calle').value.trim(),
+            numero_casa: document.getElementById('numeroCasa').value.trim(),
+            referencia: document.getElementById('referencia').value.trim()
+        };
+
         try {
-            currentUser = await AuthService.actualizarPerfil({
-                ...currentUser.user_metadata,
-                addresses: updatedAddresses
-            });
-            addresses = updatedAddresses;
+            currentUsuario = await UsuarioService.actualizarMisDatos(datos);
+
             renderAddresses();
-            showMessage('Dirección eliminada.');
+            closeAddressForm();
+
+            showMessage('Dirección guardada correctamente.');
+
         } catch (error) {
-            showMessage(error.message || 'No se pudo eliminar la dirección.', 'error');
+            console.error('Error al guardar dirección:', error);
+
+            showMessage(
+                error.message || 'No se pudo guardar la dirección.',
+                'error'
+            );
         }
-    }
-});
+    });
+
+
+// Editar dirección existente
+document.getElementById('listaDirecciones')
+    .addEventListener('click', (event) => {
+
+        if (event.target.closest('[data-edit-address]')) {
+            openAddressForm();
+        }
+    });
 
 document.getElementById('listaCarrito').addEventListener('click', (event) => {
     const deltaButton = event.target.closest('[data-cart-delta]');
@@ -396,3 +473,6 @@ document.getElementById('logout-button').addEventListener('click', async () => {
 });
 
 initializeAccount();
+
+
+
