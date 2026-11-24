@@ -265,106 +265,65 @@
                         Agregar dirección
                     </h3>
 
-                    <form id="formDireccion">
+                    
+<form id="formDireccion">
 
-                        <div class="form-grid">
+    <div class="form-grid">
 
-                            <div class="form-group">
-                                <label for="nombreDestinatario">
-                                    Nombre del destinatario
-                                </label>
+        <div class="form-group">
+            <label for="provincia">Provincia</label>
+            <input type="text" id="provincia"
+                   placeholder="Ej. Santo Domingo" required>
+        </div>
 
-                                <input type="text"
-                                       id="nombreDestinatario"
-                                       placeholder="Nombre completo"
-                                       required>
-                            </div>
+        <div class="form-group">
+            <label for="municipio">Municipio</label>
+            <input type="text" id="municipio"
+                   placeholder="Ej. Santo Domingo Este" required>
+        </div>
 
-                            <div class="form-group">
-                                <label for="telefonoDestinatario">
-                                    Número de teléfono
-                                </label>
+        <div class="form-group">
+            <label for="sector">Sector</label>
+            <input type="text" id="sector"
+                   placeholder="Ej. Alma Rosa">
+        </div>
 
-                                <input type="tel"
-                                       id="telefonoDestinatario"
-                                       placeholder="809-000-0000"
-                                       required>
-                            </div>
+        <div class="form-group">
+            <label for="calle">Calle</label>
+            <input type="text" id="calle"
+                   placeholder="Nombre de la calle" required>
+        </div>
 
-                            <div class="form-group">
-                                <label for="provincia">Provincia</label>
+        <div class="form-group">
+            <label for="numeroCasa">Número de casa</label>
+            <input type="text" id="numeroCasa"
+                   placeholder="Ej. 15-A">
+        </div>
 
-                                <input type="text"
-                                       id="provincia"
-                                       placeholder="Ej. Santo Domingo"
-                                       required>
-                            </div>
+        <div class="form-group">
+            <label for="referencia">Referencia</label>
+            <textarea id="referencia" rows="3"
+                      placeholder="Detalles para localizar tu dirección"></textarea>
+        </div>
 
-                            <div class="form-group">
-                                <label for="municipio">Municipio</label>
+    </div>
 
-                                <input type="text"
-                                       id="municipio"
-                                       placeholder="Ej. Santo Domingo Este"
-                                       required>
-                            </div>
+    <div class="form-buttons">
 
-                            <div class="form-group">
-                                <label for="empresaTransporte">
-                                    Empresa de transporte
-                                </label>
+        <button type="submit" class="btn-primary">
+            Guardar dirección
+        </button>
 
-                                <select id="empresaTransporte" required>
-                                    <option value="">
-                                        Selecciona una empresa
-                                    </option>
+        <button type="button"
+                class="btn-cancelar"
+                id="cancelarDireccion">
+            Cancelar
+        </button>
 
-                                    <option value="Caribe Tours">
-                                        Caribe Tours
-                                    </option>
+    </div>
 
-                                    <option value="Metro">
-                                        Metro
-                                    </option>
+</form>
 
-                                    <option value="Expreso Bávaro">
-                                        Expreso Bávaro
-                                    </option>
-
-                                    <option value="Otra">
-                                        Otra
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="sucursalDestino">
-                                    Sucursal de destino
-                                </label>
-
-                                <input type="text"
-                                       id="sucursalDestino"
-                                       placeholder="Nombre de la sucursal"
-                                       required>
-                            </div>
-
-                        </div>
-
-                        <div class="form-buttons">
-
-                            <button type="submit" class="btn-primary">
-                                Guardar dirección
-                            </button>
-
-                            <button type="button"
-                                    class="btn-cancelar"
-                                    id="cancelarDireccion">
-                                Cancelar
-                            </button>
-
-                        </div>
-
-                    </form>
                 </div>
 
             </section>

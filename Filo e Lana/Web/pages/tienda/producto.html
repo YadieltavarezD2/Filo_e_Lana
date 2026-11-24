@@ -1,45 +1,77 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Producto | Filo e Lana</title>
-  <meta name="description" content="Detalles, variantes y disponibilidad de los productos Filo e Lana.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tienda.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Producto | Filo e Lana</title>
+    <meta name="description" content="Detalles, variantes y disponibilidad de los productos Filo e Lana.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../css/tienda.css">
 </head>
+
 <body>
-  <div id="header-container"></div>
-  <main id="main-content"></main>
 
-  <div id="checkout-modal" class="modal-backdrop" style="display:none;"></div>
-  <div id="cart-drawer-backdrop" class="cart-drawer-backdrop"></div>
-  <aside id="cart-drawer" class="cart-drawer">
-    <div class="drawer-head">
-      <h3 style="font-size:18px;">Tu Cesta de Compra</h3>
-      <button class="close-btn" id="close-cart-drawer" style="position:static;" aria-label="Cerrar cesta">&times;</button>
-    </div>
-    <div id="cart-drawer-items" class="drawer-body"></div>
-    <div class="drawer-foot">
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
-        <span>Subtotal:</span>
-        <strong id="cart-drawer-subtotal" class="price tabular-nums">RD$0.00</strong>
-      </div>
-      <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:14px; background:#fff; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
-        Retiro en tienda o envío a domicilio.
-      </div>
-      <button id="btn-checkout-drawer" class="btn-primary">Tramitar Pedido</button>
-    </div>
-  </aside>
+    <div id="header-container"></div>
 
-  <div id="toast-container"></div>
-  <div id="footer-container"></div>
+    <main id="main-content"></main>
 
-  <script src="../../js/data.js"></script>
-  <script src="../../js/components/header.js"></script>
-  <script type="module" src="../../js/app.js"></script>
-  <script src="../../js/components/footer.js"></script>
+    <!-- Modal de compra -->
+    <div id="checkout-modal" class="modal-backdrop" style="display:none;"></div>
+
+    <!-- Cesta de compra -->
+    <div id="cart-drawer-backdrop" class="cart-drawer-backdrop"></div>
+
+    <aside id="cart-drawer" class="cart-drawer">
+        <div class="drawer-head">
+            <h3 style="font-size:18px;">Tu Cesta de Compra</h3>
+
+            <button
+                class="close-btn"
+                id="close-cart-drawer"
+                style="position:static;"
+                aria-label="Cerrar cesta">
+                &times;
+            </button>
+        </div>
+
+        <div id="cart-drawer-items" class="drawer-body"></div>
+
+        <div class="drawer-foot">
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
+                <span>Subtotal:</span>
+                <strong id="cart-drawer-subtotal" class="price tabular-nums">
+                    RD$0.00
+                </strong>
+            </div>
+
+            <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:14px; background:#fff; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+                Retiro en tienda o envío a domicilio.
+            </div>
+
+            <button id="btn-checkout-drawer" class="btn-primary">
+                Tramitar Pedido
+            </button>
+        </div>
+    </aside>
+
+    <div id="toast-container"></div>
+
+    <div id="footer-container"></div>
+
+    <!-- Componentes compartidos -->
+    <script src="../../js/components/header.js"></script>
+    <script src="../../js/components/footer.js"></script>
+    <script src="../../js/components/carrito-sidebar.js"></script>
+
+    <!-- Nueva lógica de detalle de producto -->
+<script type="module" src="../../js/pages/tienda/detalle-producto.js"></script>
+
 </body>
 </html>
+

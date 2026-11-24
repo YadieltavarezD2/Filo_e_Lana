@@ -4,20 +4,25 @@ import { Producto } from '../entities/Producto.js';
 
 export class ProductoService {
 
-    // Catálogo de productos activos
+    // Obtener todos los productos activos con sus categorías y variantes activas.
     static async obtenerProductos() {
         const { data, error } = await supabase
             .from('productos')
-            .select('*, categorias(*)')
+            .select(`
+                *,
+                categorias(*),
+                variantes_producto(*)
+            `)
             .eq('estado', true)
+            .eq('variantes_producto.estado', true)
             .order('nombre');
 
         if (error) throw error;
 
-        return data.map(p => new Producto(p));
+        return data.map(producto => new Producto(producto));
     }
 
-    // Obtener producto y sus variantes
+    // Obtener un producto activo por su ID.
     static async obtenerProducto(id) {
         const { data, error } = await supabase
             .from('productos')
@@ -27,6 +32,8 @@ export class ProductoService {
                 variantes_producto(*)
             `)
             .eq('id', id)
+            .eq('estado', true)
+            .eq('variantes_producto.estado', true)
             .single();
 
         if (error) throw error;
@@ -34,7 +41,7 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Crear producto
+    // Crear producto.
     static async crearProducto(producto) {
         const { data, error } = await supabase
             .from('productos')
@@ -47,7 +54,7 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Actualizar producto
+    // Actualizar producto.
     static async actualizarProducto(id, producto) {
         const { data, error } = await supabase
             .from('productos')
@@ -61,7 +68,7 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Desactivar producto
+    // Desactivar producto.
     static async desactivarProducto(id) {
         const { data, error } = await supabase
             .from('productos')
@@ -75,3 +82,5 @@ export class ProductoService {
         return new Producto(data);
     }
 }
+
+
