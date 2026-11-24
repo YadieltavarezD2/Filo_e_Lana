@@ -78,9 +78,20 @@
                               class="badge-count tabular-nums">0</span>
                     </button>
 
-                    <a href="${projectRoot}pages/tienda/login.html" class="nav-btn">
-    Cuenta
-</a>
+                    <div class="account-auth-links" data-guest-auth-links>
+                        <a href="${projectRoot}pages/tienda/Login.html?mode=login" class="nav-btn">
+                            Iniciar sesión
+                        </a>
+                        <a href="${projectRoot}pages/tienda/Login.html?mode=register" class="nav-btn">
+                            Registrarse
+                        </a>
+                    </div>
+                    <a href="${projectRoot}pages/tienda/Mi_Cuenta.html"
+                       class="nav-btn"
+                       data-account-link
+                       hidden>
+                        Mi cuenta
+                    </a>
 
                 </div>
 
@@ -109,6 +120,20 @@
                 link.setAttribute("aria-current", "page");
             }
         });
+
+        const guestLinks = container.querySelector("[data-guest-auth-links]");
+        const accountLink = container.querySelector("[data-account-link]");
+        if (guestLinks && accountLink) {
+            import("../services/auth-service.js")
+                .then(({ AuthService }) => AuthService.obtenerUsuarioActual())
+                .then(user => {
+                    guestLinks.hidden = Boolean(user);
+                    accountLink.hidden = !user;
+                })
+                .catch(error => {
+                    console.error("No se pudo comprobar la sesión de cliente:", error);
+                });
+        }
     }
 
     if (document.readyState === "loading") {

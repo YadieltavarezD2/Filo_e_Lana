@@ -1,7 +1,7 @@
 
 import { defineConfig } from 'vite';
 import { resolve, relative } from 'node:path';
-import { readdirSync } from 'node:fs';
+import { cpSync, readdirSync } from 'node:fs';
 
 const webRoot = resolve(process.cwd(), 'Web');
 
@@ -47,6 +47,19 @@ function obtenerEntradas() {
 
 export default defineConfig({
     root: webRoot,
+
+    plugins: [{
+        name: 'copy-classic-runtime-assets',
+        apply: 'build',
+        closeBundle() {
+            const outputRoot = resolve(webRoot, 'dist');
+            for (const directory of ['js', 'assets']) {
+                cpSync(resolve(webRoot, directory), resolve(outputRoot, directory), {
+                    recursive: true
+                });
+            }
+        }
+    }],
 
     build: {
         outDir: 'dist',

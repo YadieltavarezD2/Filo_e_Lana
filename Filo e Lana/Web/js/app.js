@@ -1,3 +1,5 @@
+import { AuthService } from './services/auth-service.js';
+
 /**
  * FiloConnect - Controlador de Aplicación Web de Compra (Vanilla JS)
  * Filo e Lana - Tienda Textil, Mercería y Kits
@@ -6,7 +8,8 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // Estado local en memoria
-  let currentView = 'catalogo';
+  const isProductDetailPage = /\/(?:producto|detalle_producto)\.html$/i.test(window.location.pathname);
+  let currentView = isProductDetailPage ? 'producto' : 'catalogo';
   let selectedCategory = 'todas';
   let selectedBrand = 'todas';
   let selectedColor = 'todos';
@@ -14,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let sortBy = 'popular';
   let searchQuery = '';
 
-  let currentSelectedProduct = null;
   let currentSelectedVariantId = null;
   let currentQuantity = 1;
 
@@ -25,9 +27,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const cartBadge = document.getElementById('cart-count-badge');
   const cartDrawerItems = document.getElementById('cart-drawer-items');
   const cartDrawerSubtotal = document.getElementById('cart-drawer-subtotal');
-  const productModal = document.getElementById('product-modal');
   const checkoutModal = document.getElementById('checkout-modal');
   const toastContainer = document.getElementById('toast-container');
+
+  function imagePath(source) {
+    if (!source || /^(?:data:|https?:|\/)/i.test(source)) return source;
+    if (!source.startsWith('assets/images/')) return source;
+
+    const fileName = source.split('/').pop();
+    const legacyImages = {
+      'workshop_crochet_table_1792520862533.jpg': 'nosotrosimg.jpeg',
+      'product_merino_wool_skeins_1792520827494.jpg': 'hilo negro.jpeg',
+      'product_amigurumi_fox_kit_1792520844961.jpg': 'hilo naranja.jpeg',
+      'hero_yarn_craft_store_1792520811886.jpg': 'imagen principal.jpeg'
+    };
+    const image = legacyImages[fileName] || fileName;
+    return `../../assets/img/${image}`;
+  }
 
   // Inicialización
   initNavigation();
@@ -47,14 +63,61 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
   };
 
+  if (!document.getElementById('header-container')) {
+    initAccountNavigation();
+  }
+  resumeCheckoutAfterAuthentication();
+
+  async function initAccountNavigation() {
+    try {
+      const user = await AuthService.obtenerUsuarioActual();
+      document.querySelectorAll('[data-guest-auth-links]').forEach((links) => {
+        links.hidden = Boolean(user);
+      });
+      document.querySelectorAll('[data-account-link]').forEach((link) => {
+        link.hidden = !user;
+      });
+    } catch (error) {
+      console.error('No se pudo comprobar la sesión de cliente:', error);
+    }
+  }
+
+  async function resumeCheckoutAfterAuthentication() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('checkout') !== '1') return;
+
+    try {
+      const user = await AuthService.obtenerUsuarioActual();
+      if (!user) {
+        redirectToRegistration();
+        return;
+      }
+
+      url.searchParams.delete('checkout');
+      window.history.replaceState(null, '', url);
+      if (DB.getCart().length) await openCheckoutModal(user);
+    } catch (error) {
+      showToast(error.message || 'No se pudo verificar tu cuenta.', 'warning');
+    }
+  }
+
+  function redirectToRegistration() {
+    const returnUrl = new URL(window.location.href);
+    returnUrl.searchParams.set('checkout', '1');
+    const returnTo = `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`;
+    window.location.assign(
+      `Login.html?mode=register&returnTo=${encodeURIComponent(returnTo)}`
+    );
+  }
+
   // Gestión de Navegación
   function initNavigation() {
-    document.querySelectorAll('[data-view]').forEach((btn) => {
+    document.querySelectorAll('button[data-view]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const view = btn.getAttribute('data-view');
         currentView = view;
-        document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('button[data-view]').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         renderCurrentView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -64,6 +127,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartToggle = document.getElementById('cart-toggle-btn');
     if (cartToggle) {
       cartToggle.addEventListener('click', toggleCartDrawer);
+    }
+
+    const closeCartButton = document.getElementById('close-cart-drawer');
+    if (closeCartButton) {
+      closeCartButton.addEventListener('click', toggleCartDrawer);
     }
 
     if (cartDrawerBackdrop) {
@@ -87,6 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderCurrentView() {
     if (currentView === 'seguimiento') {
       renderTrackingView();
+    } else if (isProductDetailPage) {
+      renderProductDetailPage();
     } else {
       renderCatalogView();
     }
@@ -147,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="hero-grid">
             <div>
               <div class="kicker">
-                <img src="assets/images/logo.jpeg" alt="Logo" style="width:16px; height:16px; border-radius:50%; object-fit:contain;">
+                <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:16px; height:16px; border-radius:50%; object-fit:contain;">
                 <span>Filo e Lana · Tienda Especializada · Precios en RD$</span>
               </div>
               <h1 class="hero-title">Hilados nobles, patrones cuidados y el placer de tejer.</h1>
@@ -167,11 +237,10 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="hero-image-wrap">
-              <!-- IMAGEN LOCAL: assets/images/img/imagen principal.jpeg -->
-              <img src="assets/images/img/imagen principal.jpeg" alt="Taller Filo e Lana">
+              <img src="../../assets/img/imagen principal.jpeg" alt="Taller Filo e Lana">
               <div class="hero-overlay">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <img src="assets/images/logo.jpeg" alt="Logo" style="width:28px; height:28px; border-radius:50%; background:#fff; padding:1px;">
+                  <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:28px; height:28px; border-radius:50%; background:#fff; padding:1px;">
                   <div>
                     <strong>Colección Filo e Lana</strong>
                     <div>Fibras naturales seleccionadas</div>
@@ -354,13 +423,6 @@ document.addEventListener('DOMContentLoaded', () => {
       emptyResetBtn.addEventListener('click', resetAllFilters);
     }
 
-    // Click en producto
-    document.querySelectorAll('[data-prod-id]').forEach((card) => {
-      card.addEventListener('click', () => {
-        const prodId = card.getAttribute('data-prod-id');
-        openProductModal(prodId);
-      });
-    });
   }
 
   function resetAllFilters() {
@@ -378,10 +440,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOut = totalStock <= 0;
 
     return `
-      <div class="product-card" data-prod-id="${product.id}">
+      <a class="product-card" href="producto.html?id=${encodeURIComponent(product.id)}" aria-label="Ver ${escapeHtml(product.name)}">
         <div class="card-img-wrap">
           <!-- IMAGEN LOCAL DEL PRODUCTO -->
-          <img src="${product.primaryImage}" alt="${escapeHtml(product.name)}">
+          <img src="${imagePath(product.primaryImage)}" alt="${escapeHtml(product.name)}">
           ${product.originalPrice ? `<span class="badge-tag">Oferta</span>` : ''}
           ${isOut ? `<span class="badge-tag" style="background:#8b2626;">Agotado</span>` : ''}
         </div>
@@ -407,161 +469,165 @@ document.addEventListener('DOMContentLoaded', () => {
             </span>
           </div>
         </div>
-      </div>
+      </a>
     `;
   }
 
   // =========================================================================
-  // DETALLES DEL PRODUCTO MODAL
+  // FICHA DEL PRODUCTO
   // =========================================================================
-  function openProductModal(productId) {
-    const products = DB.getProducts();
-    const product = products.find((p) => p.id === productId);
-    if (!product) return;
+  function renderProductDetailPage() {
+    const productId = new URLSearchParams(window.location.search).get('id');
+    const product = DB.getProducts().find((item) => item.id === productId && item.isActive);
 
-    currentSelectedProduct = product;
-    currentSelectedVariantId = product.variants[0]?.id || null;
-    currentQuantity = 1;
-
-    updateProductModalView();
-    productModal.style.display = 'flex';
-  }
-
-  function updateProductModalView() {
-    const product = currentSelectedProduct;
-    if (!product) return;
-
-    const selectedVariant = product.variants.find((v) => v.id === currentSelectedVariantId) || product.variants[0];
-    const availableStock = selectedVariant ? selectedVariant.stock : 0;
-    const isOutOfStock = availableStock <= 0;
-
-    productModal.innerHTML = `
-      <div class="modal-content" onclick="event.stopPropagation()">
-        <button class="close-btn" id="close-prod-modal">&times;</button>
-        <div style="display: grid; grid-template-columns: 1fr 1.2fr;">
-          
-          <div style="background:var(--bg-subtle); padding: 30px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div style="aspect-ratio: 1/1; border-radius: var(--radius-md); overflow:hidden; border:1px solid var(--border-color); background:#fff;">
-              <img src="${product.primaryImage}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
-            </div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top: 16px; display:flex; align-items:center; gap:8px;">
-              <img src="assets/images/logo.jpeg" alt="Logo" style="width:22px; height:22px; border-radius:50%; object-fit:contain;">
-              <span><strong>Garantía Filo e Lana:</strong> Fibras nobles 100% trazables y empaque ecológico.</span>
-            </div>
+    if (!product) {
+      mainContent.innerHTML = `
+        <section class="product-detail-page">
+          <div class="container product-detail-empty">
+            <h1>Producto no disponible</h1>
+            <p>Este producto no existe o ya no está disponible.</p>
+            <a class="btn-primary" href="catalogo.html">Volver al catálogo</a>
           </div>
+        </section>
+      `;
+      return;
+    }
 
-          <div style="padding: 30px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div class="card-meta">${product.brand} · ${product.category.replace('-', ' ')}</div>
-              <h2 style="font-size:26px; margin: 4px 0 10px;">${escapeHtml(product.name)}</h2>
-              
-              <div style="margin-bottom: 14px;">
-                <span class="price" style="font-size:28px;">${formatearMonedaRD(product.price)}</span>
-                <span style="font-size:12px; color:var(--color-primary); margin-left:8px; font-weight:600;">DOP oficial</span>
-              </div>
+    if (!product.variants.some((variant) => variant.id === currentSelectedVariantId)) {
+      currentSelectedVariantId = product.variants[0]?.id || null;
+    }
 
-              <p style="font-size:13px; color:var(--color-text-muted); line-height:1.5; margin-bottom: 20px;">
-                ${escapeHtml(product.description)}
-              </p>
+    const selectedVariant = product.variants.find((variant) => variant.id === currentSelectedVariantId);
+    const availableStock = selectedVariant?.stock || 0;
+    const isOutOfStock = !selectedVariant || availableStock <= 0;
+    const specs = product.specs || {};
+    const technicalDetails = [
+      specs.material,
+      specs.weightGrams ? `${specs.weightGrams} g` : '',
+      specs.lengthMeters ? `${specs.lengthMeters} m` : '',
+      specs.needleSize ? `Agujas ${specs.needleSize}` : '',
+      specs.hookSize ? `Ganchillo ${specs.hookSize}` : '',
+      specs.difficulty ? `Dificultad: ${specs.difficulty}` : ''
+    ].filter(Boolean).map(escapeHtml).join(' · ');
 
-              <!-- Selector de Variantes / Colores -->
-              <div style="margin-bottom: 20px;">
-                <label style="font-size:12px; font-weight:600; display:block; margin-bottom: 8px;">
-                  Seleccionar Color / Tono: <strong>${selectedVariant ? selectedVariant.colorName : ''}</strong>
-                </label>
-                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px;">
-                  ${product.variants.map(v => `
-                    <button class="tab-btn ${v.id === currentSelectedVariantId ? 'active' : ''}" data-select-var="${v.id}" style="display:flex; align-items:center; gap:8px; text-align:left; font-size:11px;">
-                      <span class="color-dot" style="background:${v.hexColor};"></span>
-                      <div>
-                        <div>${v.colorName}</div>
-                        <div style="font-size:10px; opacity:0.8;">${v.stock > 0 ? `${v.stock} disponibles` : 'Agotado'}</div>
-                      </div>
-                    </button>
-                  `).join('')}
+    mainContent.innerHTML = `
+      <section class="product-detail-page">
+        <div class="container">
+          <a class="product-detail-back" href="catalogo.html">← Volver a productos</a>
+          <nav class="product-detail-breadcrumb" aria-label="Ruta de navegación">
+            <a href="catalogo.html">Catálogo</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">${escapeHtml(product.name)}</span>
+          </nav>
+
+          <article class="product-detail-card">
+            <div class="product-modal-layout">
+              <div class="product-modal-visual">
+                <div class="product-modal-image">
+                  <img src="${imagePath(product.primaryImage)}" alt="${escapeHtml(product.name)}">
+                  ${product.originalPrice ? '<span class="product-detail-offer">Oferta</span>' : ''}
+                </div>
+                <div class="product-modal-guarantee">
+                  <img src="../../assets/img/logo.jpeg" alt="" aria-hidden="true">
+                  <span><strong>Garantía Filo e Lana:</strong> Fibras nobles 100% trazables y empaque ecológico.</span>
                 </div>
               </div>
 
-              <!-- Ficha técnica -->
-              <div style="padding-top:14px; border-top:1px solid var(--border-color); font-size:12px; color:var(--color-text-muted);">
-                <strong>Ficha Técnica:</strong> ${product.specs.material}
-                ${product.specs.weightGrams ? ` · ${product.specs.weightGrams}g` : ''}
-                ${product.specs.lengthMeters ? ` · ${product.specs.lengthMeters}m` : ''}
-                ${product.specs.needleSize ? ` · Agujas ${product.specs.needleSize}` : ''}
-              </div>
-            </div>
+              <div class="product-modal-details">
+                <div class="product-modal-info">
+                  <div class="card-meta">${escapeHtml(product.brand)} · ${escapeHtml(product.category.replaceAll('-', ' '))}</div>
+                  <h1 class="product-modal-title">${escapeHtml(product.name)}</h1>
 
-            <!-- Botón de compra y cantidad -->
-            <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border-color);">
-              ${isOutOfStock ? `
-                <div style="background:#fdeded; color:#8b2626; padding:12px; border-radius:var(--radius-sm); font-size:12px;">
-                  Este color se encuentra agotado temporalmente.
-                </div>
-              ` : `
-                <div style="display:flex; gap:12px; align-items:center;">
-                  <div class="qty-control">
-                    <button class="qty-btn" id="modal-qty-minus">-</button>
-                    <span class="qty-val tabular-nums" id="modal-qty-val">${currentQuantity}</span>
-                    <button class="qty-btn" id="modal-qty-plus">+</button>
+                  ${product.rating ? `
+                    <div class="product-detail-rating" aria-label="${product.rating} de 5 estrellas">
+                      <span aria-hidden="true">★</span> ${product.rating}
+                      <span>(${product.reviewsCount} reseñas)</span>
+                    </div>
+                  ` : ''}
+
+                  <div class="product-modal-price-row">
+                    <span class="price product-modal-price">${formatearMonedaRD(product.price)}</span>
+                    ${product.originalPrice ? `<del class="product-detail-original-price">${formatearMonedaRD(product.originalPrice)}</del>` : ''}
+                    <span class="product-modal-currency">DOP oficial</span>
                   </div>
-                  <button class="btn-primary" id="btn-add-modal-cart">
-                    Añadir a la Cesta — ${formatearMonedaRD(product.price * currentQuantity)}
-                  </button>
+
+                  <p class="product-modal-description">${escapeHtml(product.description)}</p>
+
+                  <div class="product-modal-variant-section">
+                    <label class="product-modal-variant-label">
+                      Seleccionar color / tono: <strong>${escapeHtml(selectedVariant?.colorName || 'No disponible')}</strong>
+                    </label>
+                    <div class="product-variant-grid">
+                      ${product.variants.map((variant) => `
+                        <button type="button" class="tab-btn product-variant-option ${variant.id === currentSelectedVariantId ? 'active' : ''}" data-select-detail-variant="${escapeHtml(variant.id)}" aria-pressed="${variant.id === currentSelectedVariantId}">
+                          <span class="color-dot" style="background:${escapeHtml(variant.hexColor)};"></span>
+                          <span>
+                            <span>${escapeHtml(variant.colorName)}</span>
+                            <span class="product-detail-variant-stock">${variant.stock > 0 ? `${variant.stock} disponibles` : 'Agotado'}</span>
+                          </span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="product-modal-specs">
+                    <strong>Ficha técnica:</strong>
+                    ${technicalDetails || 'Información técnica no disponible.'}
+                  </div>
                 </div>
-                <div style="font-size:11px; color:var(--color-text-muted); text-align:center; margin-top:8px;">
-                  Disponibles en almacén: ${availableStock} unidades
+
+                <div class="product-modal-purchase">
+                  ${isOutOfStock ? `
+                    <div class="product-modal-out-of-stock">Este color se encuentra agotado temporalmente.</div>
+                  ` : `
+                    <div class="product-modal-buy-row">
+                      <div class="qty-control" aria-label="Cantidad">
+                        <button type="button" class="qty-btn" id="detail-qty-minus" aria-label="Restar una unidad">-</button>
+                        <span class="qty-val tabular-nums" id="detail-qty-value">${currentQuantity}</span>
+                        <button type="button" class="qty-btn" id="detail-qty-plus" aria-label="Sumar una unidad">+</button>
+                      </div>
+                      <button type="button" class="btn-primary" id="detail-add-to-cart">
+                        Añadir a la cesta — ${formatearMonedaRD(product.price * currentQuantity)}
+                      </button>
+                    </div>
+                    <div class="product-modal-stock">Disponibles en almacén: ${availableStock} unidades</div>
+                  `}
                 </div>
-              `}
+              </div>
             </div>
-
-          </div>
-
+          </article>
         </div>
-      </div>
+      </section>
     `;
 
-    document.getElementById('close-prod-modal').addEventListener('click', () => {
-      productModal.style.display = 'none';
-    });
-
-    document.querySelectorAll('[data-select-var]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentSelectedVariantId = btn.getAttribute('data-select-var');
+    document.querySelectorAll('[data-select-detail-variant]').forEach((button) => {
+      button.addEventListener('click', () => {
+        currentSelectedVariantId = button.getAttribute('data-select-detail-variant');
         currentQuantity = 1;
-        updateProductModalView();
+        renderProductDetailPage();
       });
     });
 
-    const minusBtn = document.getElementById('modal-qty-minus');
-    const plusBtn = document.getElementById('modal-qty-plus');
-    if (minusBtn && plusBtn) {
-      minusBtn.addEventListener('click', () => {
+    const minusButton = document.getElementById('detail-qty-minus');
+    const plusButton = document.getElementById('detail-qty-plus');
+    if (minusButton && plusButton) {
+      minusButton.addEventListener('click', () => {
         if (currentQuantity > 1) {
           currentQuantity--;
-          updateProductModalView();
+          renderProductDetailPage();
         }
       });
-      plusBtn.addEventListener('click', () => {
+      plusButton.addEventListener('click', () => {
         if (currentQuantity < availableStock) {
           currentQuantity++;
-          updateProductModalView();
+          renderProductDetailPage();
         }
       });
     }
 
-    const addBtn = document.getElementById('btn-add-modal-cart');
-    if (addBtn) {
-      addBtn.addEventListener('click', () => {
-        addToCart(product, selectedVariant, currentQuantity);
-        productModal.style.display = 'none';
-        toggleCartDrawer();
-      });
-    }
-  }
-
-  if (productModal) {
-    productModal.addEventListener('click', () => {
-      productModal.style.display = 'none';
+    document.getElementById('detail-add-to-cart')?.addEventListener('click', () => {
+      addToCart(product, selectedVariant, currentQuantity);
+      toggleCartDrawer();
     });
   }
 
@@ -571,9 +637,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function initCartListeners() {
     const checkoutBtn = document.getElementById('btn-checkout-drawer');
     if (checkoutBtn) {
-      checkoutBtn.addEventListener('click', () => {
+      checkoutBtn.addEventListener('click', async () => {
         toggleCartDrawer();
-        openCheckoutModal();
+        try {
+          await openCheckoutModal();
+        } catch (error) {
+          showToast(error.message || 'No se pudo verificar tu cuenta.', 'warning');
+        }
       });
     }
   }
@@ -636,7 +706,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cartDrawerItems.innerHTML = cart.map(item => `
           <div class="cart-item-row">
-            <img src="${item.image}" alt="${item.productName}" class="cart-item-img">
+            <img src="${imagePath(item.image)}" alt="${item.productName}" class="cart-item-img">
             <div class="cart-item-info">
               <div>
                 <div style="font-size:12px; font-weight:600; color:var(--color-text-main);">${escapeHtml(item.productName)}</div>
@@ -691,17 +761,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // TRAMITACIÓN DE PEDIDOS (CHECKOUT)
   // =========================================================================
-  function openCheckoutModal() {
+  async function openCheckoutModal(authenticatedUser = null) {
     const cart = DB.getCart();
     if (cart.length === 0) return;
 
+    const user = authenticatedUser || await AuthService.obtenerUsuarioActual();
+    if (!user) {
+      redirectToRegistration();
+      return;
+    }
+
     const subtotal = cart.reduce((a, b) => a + (b.unitPrice * b.quantity), 0);
+    const metadata = user.user_metadata || {};
+    const customerName = metadata.full_name || metadata.nombre_completo || '';
+    const customerPhone = metadata.phone || metadata.telefono || '';
 
     checkoutModal.innerHTML = `
       <div class="modal-content" style="max-width: 600px; padding: 24px;" onclick="event.stopPropagation()">
         <button class="close-btn" id="close-checkout-modal">&times;</button>
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-          <img src="assets/images/logo.jpeg" alt="Logo" style="width:32px; height:32px; border-radius:50%; object-fit:contain;">
+          <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:32px; height:32px; border-radius:50%; object-fit:contain;">
           <h2 style="font-size:24px;">Finalizar Pedido</h2>
         </div>
         <p style="font-size:12px; color:var(--color-text-muted); margin-bottom: 20px;">
@@ -711,17 +790,17 @@ document.addEventListener('DOMContentLoaded', () => {
         <form id="checkout-form">
           <div class="form-group">
             <label>Nombre y Apellidos *</label>
-            <input type="text" id="cust-name" class="form-control" required placeholder="Ej. Mariana Silva">
+            <input type="text" id="cust-name" class="form-control" required placeholder="Ej. Mariana Silva" value="${escapeHtml(customerName)}">
           </div>
 
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div class="form-group">
               <label>Teléfono (WhatsApp) *</label>
-              <input type="tel" id="cust-phone" class="form-control" required placeholder="(809) 000-0000">
+              <input type="tel" id="cust-phone" class="form-control" required placeholder="(809) 000-0000" value="${escapeHtml(customerPhone)}">
             </div>
             <div class="form-group">
               <label>Correo Electrónico *</label>
-              <input type="email" id="cust-email" class="form-control" required placeholder="correo@ejemplo.com">
+              <input type="email" id="cust-email" class="form-control" required readonly value="${escapeHtml(user.email || '')}">
             </div>
           </div>
 
@@ -787,8 +866,25 @@ document.addEventListener('DOMContentLoaded', () => {
       totalOrderLabel.textContent = formatearMonedaRD(subtotal + fee);
     });
 
-    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+    document.getElementById('checkout-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      let currentUser;
+      try {
+        currentUser = await AuthService.obtenerUsuarioActual();
+      } catch (error) {
+        submitButton.disabled = false;
+        showToast(error.message || 'No se pudo verificar tu cuenta.', 'warning');
+        return;
+      }
+
+      if (!currentUser || currentUser.id !== user.id) {
+        checkoutModal.style.display = 'none';
+        redirectToRegistration();
+        return;
+      }
 
       const name = document.getElementById('cust-name').value.trim();
       const phone = document.getElementById('cust-phone').value.trim();
@@ -804,6 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const newOrder = {
         id: orderId,
+        customerId: currentUser.id,
         customerName: name,
         customerEmail: email,
         customerPhone: phone,
@@ -852,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkoutModal.innerHTML = `
       <div class="modal-content" style="max-width: 520px; padding: 32px; text-align:center;" onclick="event.stopPropagation()">
-        <img src="assets/images/logo.jpeg" alt="Logo" style="width:60px; height:60px; border-radius:50%; margin:0 auto 12px; object-fit:contain; border:2px solid var(--border-color); padding:2px;">
+        <img src="../../assets/img/logo.jpeg" alt="Logo" style="width:60px; height:60px; border-radius:50%; margin:0 auto 12px; object-fit:contain; border:2px solid var(--border-color); padding:2px;">
         <h2 style="font-size:26px;">¡Pedido Recibido con Éxito!</h2>
         <p style="font-size:14px; color:var(--color-text-muted); margin: 6px 0 16px;">
           Identificador de pedido: <strong style="color:var(--color-secondary); font-family:var(--font-sans);">${order.id}</strong>
