@@ -1,19 +1,31 @@
 
+import { Producto } from "./Producto.js";
+
 export class VarianteProducto {
     constructor(datos = {}) {
         this.id = datos.id ?? null;
         this.productoId = datos.producto_id ?? null;
 
         this.color = datos.color ?? null;
-        this.tamano = datos.tamano ?? null;
+        this.tamaño = datos.tamaño ?? null;
         this.presentacion = datos.presentacion ?? null;
 
         this.precio = Number(datos.precio ?? 0);
         this.stock = Number(datos.stock ?? 0);
 
+        this.imagenUrl = datos.imagen_url ?? null;
         this.estado = datos.estado ?? true;
+
+        // Producto al que pertenece esta variante.
+        this.producto = datos.productos
+            ? new Producto(datos.productos)
+            : null;
 
         this.creadoEn = datos.creado_en ?? null;
         this.actualizadoEn = datos.actualizado_en ?? null;
     }
 }
+}
+
+
+
