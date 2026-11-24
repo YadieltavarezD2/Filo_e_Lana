@@ -9,18 +9,13 @@ export class ProductoService {
     static async obtenerProductos() {
         const { data, error } = await supabase
             .from('productos')
-            .select(`
-                *,
-                categorias(*),
-                variantes_producto(*)
-            `)
+            .select('*, categorias(*)')
             .eq('estado', true)
-            .eq('variantes_producto.estado', true)
             .order('nombre');
 
         if (error) throw error;
 
-        return data.map(producto => new Producto(producto));
+        return data.map(p => new Producto(p));
     }
 
     /** Obtiene un producto, su categoría y las variantes asociadas. */
@@ -33,8 +28,6 @@ export class ProductoService {
                 variantes_producto(*)
             `)
             .eq('id', id)
-            .eq('estado', true)
-            .eq('variantes_producto.estado', true)
             .single();
 
         if (error) throw error;
@@ -83,5 +76,3 @@ export class ProductoService {
         return new Producto(data);
     }
 }
-
-
