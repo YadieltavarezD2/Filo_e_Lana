@@ -1,22 +1,42 @@
-
 import { supabase } from '../config/supabase.js';
 import { Perfil } from '../entities/Perfil.js';
 
 export class PerfilService {
 
-    // Obtener mi perfil
+    // Obtener el perfil del usuario autenticado.
     static async obtenerMiPerfil() {
+
+        // Comprobar quién inició sesión.
+        const { data: { user }, error: authError } =
+            await supabase.auth.getUser();
+
+        if (authError) throw authError;
+
+        // Si no hay sesión, no existe perfil que consultar.
+        if (!user) return null;
+
         const { data, error } = await supabase
             .from('perfiles')
-            .select('*, roles(*)')
-            .single();
+            .select(`
+                *,
+                roles (
+                    id,
+                    nombre,
+                    estado
+                )
+            `)
+            .eq('id', user.id)
+            .maybeSingle();
 
         if (error) throw error;
+
+        // Una cuenta de comprador puede no tener perfil.
+        if (!data) return null;
 
         return new Perfil(data);
     }
 
-    // Obtener todos los perfiles (administrador)
+    // Obtener todos los perfiles (administrador).
     static async obtenerPerfiles() {
         const { data, error } = await supabase
             .from('perfiles')
@@ -28,12 +48,12 @@ export class PerfilService {
         return data.map(p => new Perfil(p));
     }
 
-    // Actualizar nombre visible
+    // Actualizar nombre visible.
     static async actualizarPerfil(nombreMostrar) {
         const { data, error } = await supabase
             .from('perfiles')
             .update({ nombre_mostrar: nombreMostrar })
-            .select()
+            .select('*, roles(*)')
             .single();
 
         if (error) throw error;
@@ -41,7 +61,7 @@ export class PerfilService {
         return new Perfil(data);
     }
 
-    // Crear empleado mediante Edge Function
+    // Crear empleado mediante Edge Function.
     static async crearEmpleado(datos) {
         const { data, error } = await supabase.functions.invoke(
             'crear-empleado',
@@ -53,7 +73,7 @@ export class PerfilService {
         return data;
     }
 
-    // Desactivar empleado mediante Edge Function
+    // Desactivar empleado mediante Edge Function.
     static async desactivarEmpleado(usuarioId) {
         const { data, error } = await supabase.functions.invoke(
             'desactivar-empleado',
