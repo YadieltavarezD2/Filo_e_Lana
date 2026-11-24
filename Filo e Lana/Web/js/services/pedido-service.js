@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { Pedido } from '../entities/Pedido.js';
 
+/** Consulta y modifica pedidos; las filas visibles dependen de las políticas RLS de Supabase. */
 export class PedidoService {
 
-    // Obtener mis pedidos
+    /** Lista los pedidos que la sesión actual tiene permiso para consultar. */
     static async obtenerMisPedidos() {
         const { data, error } = await supabase
             .from('pedidos')
@@ -16,7 +17,7 @@ export class PedidoService {
         return data.map(p => new Pedido(p));
     }
 
-    // Obtener pedido por ID
+    /** Obtiene un pedido con sus detalles y pagos asociados. */
     static async obtenerPedido(id) {
         const { data, error } = await supabase
             .from('pedidos')
@@ -29,7 +30,7 @@ export class PedidoService {
         return new Pedido(data);
     }
 
-    // Buscar por código de pedido
+    /** Busca un pedido mediante el código visible para el cliente. */
     static async obtenerPorCodigo(codigo) {
         const { data, error } = await supabase
             .from('pedidos')
@@ -42,7 +43,7 @@ export class PedidoService {
         return new Pedido(data);
     }
 
-    // Crear pedido mediante Edge Function
+    /** Solicita la creación del pedido a la Edge Function crear-pedido. */
     static async crearPedido(datos) {
         const { data, error } = await supabase.functions.invoke(
             'crear-pedido',
@@ -54,7 +55,7 @@ export class PedidoService {
         return data;
     }
 
-    // Cambiar estado del pedido
+    /** Cambia el estado si pertenece a la lista permitida por la aplicación. */
     static async actualizarEstado(id, estado) {
         const estadosPermitidos = [
             'PENDIENTE',

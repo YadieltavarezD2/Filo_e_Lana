@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { Carrito } from '../entities/Carrito.js';
 
+/** Lee y modifica carritos persistidos en las tablas carritos e items_carrito. */
 export class CarritoService {
 
-    // Obtener carrito activo del usuario
+    /** Busca el carrito incompleto del usuario e incluye artículos, variantes y productos. */
     static async obtenerCarritoActivo(usuarioId) {
         const { data, error } = await supabase
             .from('carritos')
@@ -27,7 +28,7 @@ export class CarritoService {
         return data ? new Carrito(data) : null;
     }
 
-    // Crear carrito
+    /** Crea un carrito nuevo para el usuario indicado. */
     static async crearCarrito(usuarioId) {
         const { data, error } = await supabase
             .from('carritos')
@@ -43,7 +44,7 @@ export class CarritoService {
         return new Carrito(data);
     }
 
-    // Obtener carrito o crear uno si no existe
+    /** Reutiliza el carrito activo o crea uno cuando todavía no existe. */
     static async obtenerOCrearCarrito(usuarioId) {
         const carrito = await this.obtenerCarritoActivo(usuarioId);
 
@@ -52,7 +53,7 @@ export class CarritoService {
         return this.crearCarrito(usuarioId);
     }
 
-    // Obtener historial de carritos
+    /** Devuelve los carritos completados más recientes, junto con sus artículos. */
     static async obtenerHistorial(usuarioId) {
         const { data, error } = await supabase
             .from('carritos')

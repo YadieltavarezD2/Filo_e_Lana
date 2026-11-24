@@ -16,89 +16,52 @@
 
 <body>
 
-    <!-- =====================================
-         HEADER
-    ====================================== -->
+  <!-- Barra de Navegación Principal -->
+  
+<header class="site-header">
+    <div class="container header-inner">
+      
+      <!-- Marca con Logo Oficial -->
+      <button class="brand-wordmark" data-view="catalogo" style="display:flex; align-items:center; gap:12px; background:none; border:none; cursor:pointer; padding:0;">
+        <img src="../../assets/img/logo.jpeg" alt="Logo Filo e Lana" style="width:46px; height:46px; object-fit:contain; border-radius:50%; background:#ffffff; padding:2px; box-shadow:0 1px 4px rgba(0,0,0,0.1); border:1px solid var(--border-color);" />
+        <span style="font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--color-primary); letter-spacing: -0.02em;">Filo e Lana</span>
+      </button>
 
-    <div id="header-container"></div>
+      <!-- Enlaces de navegación cliente -->
+<ul class="nav-links">
 
+    <li>
+        <a href="index.html" class="nav-btn">Inicio</a>
+    </li>
 
-    <!-- =====================================
-         CONTENIDO PRINCIPAL
-    ====================================== -->
+    <li>
+        <a href="catalogo.html" class="nav-btn">Catálogo</a>
+    </li>
 
-    <main id="main-content">
+    <li>
+        <a href="nosotros.html" class="nav-btn">Nosotros</a>
+    </li>
 
-        <!-- HERO -->
-        <section class="hero-section">
+    <li>
+        <a href="contacto.html" class="nav-btn">Contacto</a>
+    </li>
 
-            <div class="container">
+</ul>
 
-                <div class="hero-grid">
+      <!-- Acciones de cabecera -->
+      <div class="header-actions">
+        <button id="cart-toggle-btn" class="cart-toggle-btn">
+          <span>Cesta</span>
+          <span id="cart-count-badge" class="badge-count tabular-nums">0</span>
+        </button>
 
-                    <div>
-
-                        <div class="kicker">
-                            Filo e Lana · Tienda Especializada
-                        </div>
-
-                        <h1 class="hero-title">
-                            Hilados nobles, patrones cuidados y el placer de tejer.
-                        </h1>
-
-                        <p class="hero-desc">
-                            Explora nuestro catálogo y encuentra lanas,
-                            hilos, herramientas, accesorios y kits de amigurumi
-                            para dar vida a tus ideas.
-                        </p>
-
-                        <!-- Buscador -->
-                        <div class="search-box">
-
-                            <input
-                                type="search"
-                                id="catalog-search"
-                                class="search-input"
-                                placeholder="Buscar productos..."
-                                aria-label="Buscar productos"
-                            >
-
-                        </div>
-
-                    </div>
-
-                    <!-- Imagen principal -->
-                    <div class="hero-image-wrap">
-
-                        <img
-                            src="../../assets/img/imagen principal.jpeg"
-                            alt="Materiales de Filo e Lana"
-                        >
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-       
-<!-- CATÁLOGO -->
-<section class="catalog-section" id="catalogo">
-    <div class="container">
-
-        <div class="section-head">
-            <div>
-                <span class="kicker">NUESTRA SELECCIÓN</span>
-                <h2>Materiales y fibras disponibles</h2>
-                <p>
-                    Explora nuestras categorías y encuentra los materiales
-                    ideales para tus proyectos.
-                </p>
-            </div>
+        <div class="account-auth-links" data-guest-auth-links>
+          <a href="Login.html?mode=login" class="nav-btn">Iniciar sesión</a>
+          <a href="Login.html?mode=register" class="nav-btn">Registrarse</a>
         </div>
+        <a href="Mi_Cuenta.html" class="nav-btn" data-account-link hidden>Mi cuenta</a>
+        <a href="../panel/dashboard.html" class="nav-btn" data-admin-panel-link hidden>Ir al panel</a>
+      </div>
 
         <div class="filters-bar">
 
@@ -206,16 +169,43 @@
             </button>
 
         </div>
+      </div>
+
+      <!-- Navegación -->
 
 
-        <!-- Productos de la cesta -->
-        <div
-            id="cart-drawer-items"
-            class="drawer-body"
-        >
+      <div class="footer-column">
+        <h4>Explora</h4>
+        <ul>
+          <li><a href="#" data-view="inicio">Inicio</a></li>
+          <li><a href="catalogo.html" data-view="catalogo">Catálogo</a></li>
+          <li><a href="" data-view="talleres">Talleres</a></li>
+          <li><a href="nosotros.html" data-view="nosotros">Sobre nosotros</a></li>
+          <li><a href="contacto.html" data-view="contacto">Contacto</a></li>
+        </ul>
+      </div>
 
-            <!-- Los artículos se cargarán dinámicamente -->
+      <!-- Ayuda al cliente -->
+      <div class="footer-column">
+        <h4>Atención al cliente</h4>
+        <ul>
+          <li><a href="#" data-view="contacto">Contáctanos</a></li>
+          <li><a href="#" data-view="catalogo">Ver productos</a></li>
+          <li><a href="#" data-view="talleres">Nuestros talleres</a></li>
+        </ul>
+      </div>
 
+      <!-- Información -->
+      <div class="footer-column">
+        <h4>Tu compra</h4>
+        <ul>
+          <li><a href="#" data-view="catalogo">Comprar productos</a></li>
+          <li><a href="#" data-view="contacto">Ayuda y consultas</a></li>
+        </ul>
+
+        <div class="footer-currency">
+          <span>Moneda de la tienda</span>
+          <strong>RD$ · Peso dominicano</strong>
         </div>
 
 

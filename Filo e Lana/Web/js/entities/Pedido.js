@@ -1,4 +1,5 @@
 
+/** Representa un pedido de cliente con entrega, dirección, importes y estado. */
 export class Pedido {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

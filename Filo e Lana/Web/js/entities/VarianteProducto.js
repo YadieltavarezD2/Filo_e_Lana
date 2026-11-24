@@ -1,4 +1,7 @@
 
+import { Producto } from "./Producto.js";
+
+/** Representa una opción vendible de un producto, con precio, stock y atributos propios. */
 export class VarianteProducto {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

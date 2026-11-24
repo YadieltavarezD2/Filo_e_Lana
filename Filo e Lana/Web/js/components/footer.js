@@ -67,7 +67,6 @@
                         <h4>Atención al cliente</h4>
 
                         <ul>
-                            <li><a href="#" data-view="seguimiento">Rastrear mi pedido</a></li>
                             <li><a href="${projectRoot}pages/tienda/contacto.html" data-view="contacto">Contáctanos</a></li>
                             <li><a href="${projectRoot}pages/tienda/catalogo.html" data-view="catalogo">Ver productos</a></li>
                         </ul>
@@ -79,7 +78,6 @@
 
                         <ul>
                             <li><a href="${projectRoot}pages/tienda/catalogo.html" data-view="catalogo">Comprar productos</a></li>
-                            <li><a href="#" data-view="seguimiento">Estado de mi pedido</a></li>
                             <li><a href="${projectRoot}pages/tienda/contacto.html" data-view="contacto">Ayuda y consultas</a></li>
                         </ul>
 
@@ -108,6 +106,7 @@
         </footer>
     `;
 
+    // Inserta el pie reutilizable solo en las páginas que incluyen su contenedor.
     function initializeFooter() {
         const container = document.getElementById("footer-container");
 

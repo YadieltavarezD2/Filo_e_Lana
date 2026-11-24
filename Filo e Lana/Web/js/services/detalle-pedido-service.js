@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { DetallePedido } from '../entities/DetallePedido.js';
 
+/** Consulta las líneas de producto que pertenecen a los pedidos. */
 export class DetallePedidoService {
 
-    // Obtener detalles de un pedido
+    /** Lista todas las líneas asociadas a un pedido. */
     static async obtenerDetalles(pedidoId) {
         const { data, error } = await supabase
             .from('detalle_pedidos')
@@ -16,7 +17,7 @@ export class DetallePedidoService {
         return data.map(d => new DetallePedido(d));
     }
 
-    // Obtener un detalle específico
+    /** Obtiene una línea de pedido por su identificador. */
     static async obtenerDetalle(id) {
         const { data, error } = await supabase
             .from('detalle_pedidos')

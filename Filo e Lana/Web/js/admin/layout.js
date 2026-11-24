@@ -26,6 +26,7 @@ function mountAdminLayout(){
         <div class="side-label">Administración</div>
         <nav class="nav" id="navAdmin">
           <button data-page="usuarios"><span class="ico">♙</span>Usuarios</button>
+          <button data-page="perfiles"><span class="ico">♙</span>Perfiles</button>
           <button data-page="roles"><span class="ico">♧</span>Roles y permisos</button>
           <button data-page="configuracion"><span class="ico">⚙</span>Configuración del panel</button>
         </nav>
@@ -46,11 +47,10 @@ function mountAdminLayout(){
             <div class="crumb">FiloConnect <span style="padding:0 6px;color:#aab7c2">/</span> <b id="crumb">Resumen general</b></div>
           </div>
           <div class="top-actions">
-            <label class="role-sim"><span>Simular rol</span>
-              <select id="roleSimulator" title="Vista de demostración por rol">
-                <option value="1">Administrador</option><option value="2">Inventario</option><option value="3">Ventas</option>
-              </select>
-            </label>
+            <a class="btn btn-light return-store-link" href="../tienda/Index.html" aria-label="Volver a la tienda">
+              <span class="return-store-desktop">Volver a la tienda</span>
+              <span class="return-store-mobile">Tienda</span>
+            </a>
             <div class="top-user"><div class="avatar" id="topAvatar">AM</div>
               <div class="user-text"><strong id="topName">Andrea Martínez</strong><small id="topRole">Administradora</small></div>
             </div>

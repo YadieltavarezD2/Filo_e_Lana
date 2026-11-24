@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { ItemCarrito } from '../entities/ItemCarrito.js';
 
+/** Administra las líneas de un carrito y valida sus cantidades antes de guardarlas. */
 export class ItemCarritoService {
 
-    // Obtener artículos del carrito
+    /** Lista los artículos de un carrito con su variante y producto relacionados. */
     static async obtenerItems(carritoId) {
         const { data, error } = await supabase
             .from('items_carrito')
@@ -17,7 +18,7 @@ export class ItemCarritoService {
         return data.map(i => new ItemCarrito(i));
     }
 
-    // Agregar artículo
+    /** Agrega o reemplaza la cantidad de una variante dentro del mismo carrito. */
     static async agregarItem(carritoId, varianteId, cantidad = 1) {
         if (!Number.isInteger(cantidad) || cantidad < 1) {
             throw new Error('La cantidad debe ser un entero mayor que cero.');
@@ -43,7 +44,7 @@ export class ItemCarritoService {
         return new ItemCarrito(data);
     }
 
-    // Cambiar cantidad
+    /** Actualiza la cantidad de una línea existente. */
     static async actualizarCantidad(itemId, cantidad) {
         if (!Number.isInteger(cantidad) || cantidad < 1) {
             throw new Error('La cantidad debe ser un entero mayor que cero.');
@@ -61,7 +62,7 @@ export class ItemCarritoService {
         return new ItemCarrito(data);
     }
 
-    // Eliminar artículo
+    /** Elimina una línea específica del carrito. */
     static async eliminarItem(itemId) {
         const { error } = await supabase
             .from('items_carrito')
@@ -73,7 +74,7 @@ export class ItemCarritoService {
         return true;
     }
 
-    // Vaciar carrito
+    /** Elimina todas las líneas de un carrito sin borrar el carrito en sí. */
     static async vaciarCarrito(carritoId) {
         const { error } = await supabase
             .from('items_carrito')

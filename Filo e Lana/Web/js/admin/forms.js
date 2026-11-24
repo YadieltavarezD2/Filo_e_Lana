@@ -1,3 +1,4 @@
+/** Genera los formularios modales del panel y guarda sus datos a través de saveForm. */
 function modalOpen(title,html,wide=false){document.getElementById('modalTitle').textContent=title;const content=document.getElementById('modalContent');content.innerHTML=html;const form=content.querySelector('#entityForm');if(form)form.addEventListener('submit',e=>{e.preventDefault();saveForm(form);});document.getElementById('modalBox').classList.toggle('wide',wide);document.getElementById('modalBackdrop').classList.add('open');}
 
 function modalClose(){document.getElementById('modalBackdrop').classList.remove('open');document.getElementById('modalContent').innerHTML='';}

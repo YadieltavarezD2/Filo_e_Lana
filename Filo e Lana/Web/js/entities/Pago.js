@@ -1,4 +1,5 @@
 
+/** Representa un pago asociado a un pedido, con estado y referencia de transacción. */
 export class Pago {
     constructor(datos = {}) {
         this.id = datos.id ?? null;

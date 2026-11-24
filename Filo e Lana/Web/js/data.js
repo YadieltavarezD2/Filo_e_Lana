@@ -323,7 +323,7 @@ const SEED_ORDERS = [
   }
 ];
 
-// Helper to get or set storage
+// Acceso local a productos, pedidos y carrito de demostración; no persiste en Supabase.
 const DB = {
   getProducts: () => {
     try {

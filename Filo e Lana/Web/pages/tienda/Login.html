@@ -148,14 +148,107 @@
                         </div>
 
                         <div class="auth-field">
-                            <label for="register-name">Nombre completo</label>
-
+                            <label for="register-name">Nombre</label>
                             <input
                                 type="text"
                                 id="register-name"
+                                name="nombre"
                                 placeholder="Tu nombre"
-                                autocomplete="name"
+                                autocomplete="given-name"
                                 required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-lastname">Apellido</label>
+                            <input
+                                type="text"
+                                id="register-lastname"
+                                name="apellido"
+                                placeholder="Tu apellido"
+                                autocomplete="family-name"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-phone">Teléfono</label>
+                            <input
+                                type="tel"
+                                id="register-phone"
+                                name="telefono"
+                                placeholder="809-000-0000"
+                                autocomplete="tel"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-province">Provincia</label>
+                            <input
+                                type="text"
+                                id="register-province"
+                                name="provincia"
+                                placeholder="Ej. Santo Domingo"
+                                autocomplete="address-level1"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-municipality">Municipio</label>
+                            <input
+                                type="text"
+                                id="register-municipality"
+                                name="municipio"
+                                placeholder="Ej. Santo Domingo Este"
+                                autocomplete="address-level2"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-sector">Sector</label>
+                            <input
+                                type="text"
+                                id="register-sector"
+                                name="sector"
+                                placeholder="Tu sector"
+                                autocomplete="address-level3"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-street">Calle</label>
+                            <input
+                                type="text"
+                                id="register-street"
+                                name="calle"
+                                placeholder="Calle y avenida"
+                                autocomplete="address-line1"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-house-number">Número de casa o apartamento</label>
+                            <input
+                                type="text"
+                                id="register-house-number"
+                                name="numero_casa"
+                                placeholder="Número de casa o apartamento"
+                                required
+                            >
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="register-reference">Referencia para llegar (opcional)</label>
+                            <input
+                                type="text"
+                                id="register-reference"
+                                name="referencia"
+                                placeholder="Punto de referencia"
                             >
                         </div>
 

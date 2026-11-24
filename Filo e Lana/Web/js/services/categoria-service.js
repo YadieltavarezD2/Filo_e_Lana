@@ -2,8 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { Categoria } from '../entities/Categoria.js';
 
+/** Acceso a lectura y mantenimiento de categorías en Supabase. */
 export class CategoriaService {
 
+    /** Lista categorías activas en orden alfabético. */
     static async obtenerCategorias() {
         const { data, error } = await supabase
             .from('categorias')
@@ -16,6 +18,7 @@ export class CategoriaService {
         return data.map(c => new Categoria(c));
     }
 
+    /** Obtiene una categoría por su identificador. */
     static async obtenerCategoria(id) {
         const { data, error } = await supabase
             .from('categorias')
@@ -28,6 +31,7 @@ export class CategoriaService {
         return new Categoria(data);
     }
 
+    /** Inserta una categoría y devuelve el registro creado. */
     static async crearCategoria(categoria) {
         const { data, error } = await supabase
             .from('categorias')
@@ -40,6 +44,7 @@ export class CategoriaService {
         return new Categoria(data);
     }
 
+    /** Actualiza los campos indicados de una categoría. */
     static async actualizarCategoria(id, categoria) {
         const { data, error } = await supabase
             .from('categorias')
@@ -53,6 +58,7 @@ export class CategoriaService {
         return new Categoria(data);
     }
 
+    /** Desactiva una categoría sin borrar su registro histórico. */
     static async desactivarCategoria(id) {
         const { data, error } = await supabase
             .from('categorias')

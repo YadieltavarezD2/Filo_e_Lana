@@ -70,13 +70,6 @@
 
                 <button class="menu-item"
                         type="button"
-                        data-section="direcciones">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Mis direcciones</span>
-                </button>
-
-                <button class="menu-item"
-                        type="button"
                         data-section="carrito">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Mi carrito</span>
@@ -116,7 +109,7 @@
                 <div class="section-header">
                     <div>
                         <h2>Información personal</h2>
-                        <p>Consulta y actualiza los datos de tu cuenta.</p>
+                        <p>Actualiza tus datos personales y tu única dirección de envío.</p>
                     </div>
                 </div>
 
@@ -153,9 +146,43 @@
                                 <label for="telefono">Número de teléfono</label>
                                 <input type="tel" id="telefono"
                                        placeholder="809-000-0000"
-                                       autocomplete="tel">
+                                       autocomplete="tel"
+                                       required>
                             </div>
 
+                        </div>
+
+                        <h3 class="form-section-title">Dirección de envío</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="provincia">Provincia</label>
+                                <input type="text" id="provincia" autocomplete="address-level1" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="municipio">Municipio</label>
+                                <input type="text" id="municipio" autocomplete="address-level2" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sector">Sector</label>
+                                <input type="text" id="sector" autocomplete="address-level3" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="calle">Calle</label>
+                                <input type="text" id="calle" autocomplete="address-line1" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="numeroCasa">Número de casa o apartamento</label>
+                                <input type="text" id="numeroCasa" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="referencia">Referencia para llegar (opcional)</label>
+                                <input type="text" id="referencia">
+                            </div>
                         </div>
 
                         <button type="submit" class="btn-primary">
@@ -228,150 +255,7 @@
 
 
 
-            <!-- 3. MIS DIRECCIONES -->
-            <section id="direcciones" class="account-section"
-                     style="display: none;">
-
-                <div class="section-header">
-                    <div>
-                        <h2>Mis direcciones</h2>
-                        <p>Administra los datos para recibir tus pedidos.</p>
-                    </div>
-
-                    <button class="btn-primary"
-                            type="button"
-                            id="btnAgregarDireccion">
-                        <i class="fas fa-plus"></i>
-                        Agregar dirección
-                    </button>
-                </div>
-
-                <!-- LISTA DE DIRECCIONES -->
-                <div id="listaDirecciones">
-                    <div class="empty-state">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <h3>No tienes direcciones guardadas</h3>
-                        <p>Agrega una dirección para recibir tus pedidos.</p>
-                    </div>
-                </div>
-
-
-                <!-- FORMULARIO DE DIRECCIÓN -->
-                <div class="address-form-container"
-                     id="formularioDireccion"
-                     style="display: none;">
-
-                    <h3 id="tituloFormulario">
-                        Agregar dirección
-                    </h3>
-
-                    <form id="formDireccion">
-
-                        <div class="form-grid">
-
-                            <div class="form-group">
-                                <label for="nombreDestinatario">
-                                    Nombre del destinatario
-                                </label>
-
-                                <input type="text"
-                                       id="nombreDestinatario"
-                                       placeholder="Nombre completo"
-                                       required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="telefonoDestinatario">
-                                    Número de teléfono
-                                </label>
-
-                                <input type="tel"
-                                       id="telefonoDestinatario"
-                                       placeholder="809-000-0000"
-                                       required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="provincia">Provincia</label>
-
-                                <input type="text"
-                                       id="provincia"
-                                       placeholder="Ej. Santo Domingo"
-                                       required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="municipio">Municipio</label>
-
-                                <input type="text"
-                                       id="municipio"
-                                       placeholder="Ej. Santo Domingo Este"
-                                       required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="empresaTransporte">
-                                    Empresa de transporte
-                                </label>
-
-                                <select id="empresaTransporte" required>
-                                    <option value="">
-                                        Selecciona una empresa
-                                    </option>
-
-                                    <option value="Caribe Tours">
-                                        Caribe Tours
-                                    </option>
-
-                                    <option value="Metro">
-                                        Metro
-                                    </option>
-
-                                    <option value="Expreso Bávaro">
-                                        Expreso Bávaro
-                                    </option>
-
-                                    <option value="Otra">
-                                        Otra
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="sucursalDestino">
-                                    Sucursal de destino
-                                </label>
-
-                                <input type="text"
-                                       id="sucursalDestino"
-                                       placeholder="Nombre de la sucursal"
-                                       required>
-                            </div>
-
-                        </div>
-
-                        <div class="form-buttons">
-
-                            <button type="submit" class="btn-primary">
-                                Guardar dirección
-                            </button>
-
-                            <button type="button"
-                                    class="btn-cancelar"
-                                    id="cancelarDireccion">
-                                Cancelar
-                            </button>
-
-                        </div>
-
-                    </form>
-                </div>
-
-            </section>
-
-
-
-            <!-- 4. MI CARRITO -->
+            <!-- 3. MI CARRITO -->
             <section id="carrito" class="account-section"
                      style="display: none;">
 
@@ -432,7 +316,7 @@
 
 
 
-            <!-- 5. MIS PEDIDOS -->
+            <!-- 4. MIS PEDIDOS -->
             <section id="pedidos" class="account-section"
                      style="display: none;">
 
@@ -464,7 +348,7 @@
 
 
 
-            <!-- 6. MÉTODOS DE PAGO -->
+            <!-- 5. MÉTODOS DE PAGO -->
             <section id="pagos" class="account-section"
                      style="display: none;">
 

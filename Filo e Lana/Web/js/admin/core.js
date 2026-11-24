@@ -1,8 +1,11 @@
-//El javascript//
+/**
+ * Estado y utilidades compartidas del panel administrativo.
+ * Los datos de demostración se guardan en localStorage, no en Supabase.
+ */
 'use strict';
 const STORE_KEY='filoconnect_admin_v2';
-const PAGE_NAMES={dashboard:'Resumen general',productos:'Productos',categorias:'Categorías',inventario:'Inventario',movimientos:'Movimientos',pedidos:'Pedidos',reportes:'Reportes',usuarios:'Usuarios',roles:'Roles y permisos',configuracion:'Configuración del panel'};
-const PAGE_ICONS={dashboard:'⌂',productos:'▦',categorias:'▤',inventario:'▧',movimientos:'⇄',pedidos:'▣',reportes:'▥',usuarios:'♙',roles:'♧',configuracion:'⚙'};
+const PAGE_NAMES={dashboard:'Resumen general',productos:'Productos',categorias:'Categorías',inventario:'Inventario',movimientos:'Movimientos',pedidos:'Pedidos',reportes:'Reportes',usuarios:'Usuarios',perfiles:'Perfiles',roles:'Roles y permisos',configuracion:'Configuración del panel'};
+const PAGE_ICONS={dashboard:'⌂',productos:'▦',categorias:'▤',inventario:'▧',movimientos:'⇄',pedidos:'▣',reportes:'▥',usuarios:'♙',perfiles:'♙',roles:'♧',configuracion:'⚙'};
 const ALL_PAGES=Object.keys(PAGE_NAMES);
 const DEFAULT_PERMS={
  dashboard:['dashboard','reportes'],
@@ -11,9 +14,10 @@ const DEFAULT_PERMS={
  inventario:['dashboard','productos','categorias','inventario','movimientos','reportes'],
  movimientos:['dashboard','inventario','movimientos','reportes'],
  pedidos:['dashboard','pedidos','reportes'],
- reportes:['dashboard','reportes'],usuarios:['dashboard','usuarios','roles','configuracion'],roles:['dashboard','roles'],configuracion:['dashboard','configuracion']
+ reportes:['dashboard','reportes'],usuarios:['dashboard','usuarios','roles','configuracion','perfiles'],perfiles:['dashboard','perfiles'],roles:['dashboard','roles'],configuracion:['dashboard','configuracion']
 };
 
+/** Crea los registros de ejemplo que usa el panel cuando no hay datos locales. */
 function seedData(){
  const categories=[{id:1,name:'Hilos',description:'Hilos para tejido, crochet y amigurumi.',active:true},{id:2,name:'Lanas',description:'Lanas de diferentes grosores y texturas.',active:true},{id:3,name:'Patrones',description:'Patrones impresos y digitales.',active:true},{id:4,name:'Herramientas',description:'Agujas, tijeras y herramientas de tejido.',active:true},{id:5,name:'Accesorios',description:'Accesorios para proyectos creativos.',active:true},{id:6,name:'Kits de amigurumi',description:'Kits con materiales para crear amigurumis.',active:true}];
  const products=[
@@ -29,10 +33,13 @@ function seedData(){
  const orders=[{id:128,code:'FC-2026-0128',userId:'u-customer-1',method:'ENVIO',status:'PENDIENTE',subtotal:2450,shipping:150,total:2600,recipient:'María Rodríguez',phone:'809-555-0181',province:'Santo Domingo',municipality:'Distrito Nacional',sector:'Piantini',street:'Av. Abraham Lincoln',house:'105',reference:'Frente al parque',date:'2026-11-16T11:10:00',items:[{variantId:1,name:'Hilo Amigurumi Soft',color:'Coral',presentation:'100 g',price:185,qty:10,subtotal:1850},{variantId:7,name:'Kit Amigurumi Conejito',color:'Natural',presentation:'Kit',price:600,qty:1,subtotal:600}]},{id:127,code:'FC-2026-0127',userId:'u-customer-2',method:'RETIRO_LOCAL',status:'EN_PREPARACION',subtotal:1730,shipping:0,total:1730,recipient:'Carolina Pérez',phone:'809-555-0182',province:'Santiago',municipality:'Santiago de los Caballeros',sector:'Los Jardines',street:'',house:'',reference:'Retiro en tienda',date:'2026-11-16T09:45:00',items:[{variantId:2,name:'Hilo Amigurumi Soft',color:'Azul cielo',presentation:'100 g',price:185,qty:6,subtotal:1110},{variantId:6,name:'Agujas ergonómicas',color:'Turquesa',presentation:'3.5 mm',price:95,qty:4,subtotal:380},{variantId:5,name:'Lana Premium',color:'Rosa viejo',presentation:'50 g',price:240,qty:1,subtotal:240}]},{id:126,code:'FC-2026-0126',userId:'u-customer-3',method:'ENVIO',status:'CONFIRMADO',subtotal:3200,shipping:200,total:3400,recipient:'Laura Martínez',phone:'809-555-0183',province:'La Vega',municipality:'Concepción de La Vega',sector:'Centro',street:'Calle Duarte',house:'24',reference:'Casa de dos niveles',date:'2026-11-15T16:20:00',items:[{variantId:4,name:'Lana Premium',color:'Azul cielo',presentation:'50 g',price:240,qty:10,subtotal:2400},{variantId:3,name:'Hilo Amigurumi Soft',color:'Marfil',presentation:'100 g',price:200,qty:4,subtotal:800}]}];
  return {categories,products,roles,users,movements,orders,settings:{businessName:'Filo e Lana',systemName:'FiloConnect',email:'hola@filoelana.com',currency:'DOP',description:'Distribuidora de hilos, lanas y materiales para tejido y manualidades.',defaultMin:8,unit:'Unidad',lowAlerts:true,preventNegative:true,history:true,maintenance:false,authRequired:true,activityLog:true,sessionMinutes:30,compact:false},session:{userId:'u1',roleId:1}};
 }
+// Estado compartido por los módulos de presentación, formularios y acciones del panel.
 let state=loadState();let activePage='dashboard';let toastTimer=null;let settingsTabId='general';
 
+/** Recupera el estado local y usa datos de ejemplo cuando aún no hay una copia válida. */
 function loadState(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.products&&parsed.roles){if(Array.isArray(parsed.products))parsed.products.forEach(p=>{if(p&&typeof p==='object')delete p.slug});return parsed;}}}catch(e){console.warn('No se pudo leer almacenamiento local:',e)}return seedData()}
 
+/** Persiste el estado completo del panel en el navegador. */
 function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){console.warn('No se pudo guardar en el navegador:',e);toast('No se pudo guardar en este navegador. Puedes exportar una copia de seguridad.')}}
 
 function escapeHtml(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -49,7 +56,7 @@ function currentRole(){return state.roles.find(r=>r.id===Number(state.session.ro
 
 function currentUser(){return state.users.find(u=>u.id===state.session.userId)||state.users[0]}
 
-function can(page){return currentRole()?.permissions.includes(page)||false}
+function can(page){if(page==='perfiles'&&currentRole()?.name?.toLowerCase()==='administrador')return true;return currentRole()?.permissions.includes(page)||false}
 
 function roleName(id){return state.roles.find(r=>r.id===Number(id))?.name||'Sin rol'}
 
@@ -65,7 +72,7 @@ function totalStock(){return allVariants().filter(v=>v.active&&v.productActive).
 
 function lowVariants(){if(state.settings.lowAlerts===false)return [];return allVariants().filter(v=>v.active&&v.productActive&&v.stock<=v.minStock)}
 
-function updateHeader(){const u=currentUser(),r=currentRole(),n=u?`${u.name} ${u.surname||''}`.trim():'Usuario';['topAvatar','sideAvatar'].forEach(id=>document.getElementById(id).textContent=initials(n));document.getElementById('topName').textContent=n;document.getElementById('sideName').textContent=n;document.getElementById('topRole').textContent=r?.name||'Sin rol';document.getElementById('sideRole').textContent=r?.name||'Sin rol';const sim=document.getElementById('roleSimulator');sim.innerHTML=state.roles.filter(x=>x.active).map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('');sim.value=String(r?.id||1);document.getElementById('lowCount').textContent=lowVariants().length;}
+function updateHeader(){const u=currentUser(),r=currentRole(),n=u?`${u.name} ${u.surname||''}`.trim():'Usuario';['topAvatar','sideAvatar'].forEach(id=>document.getElementById(id).textContent=initials(n));document.getElementById('topName').textContent=n;document.getElementById('sideName').textContent=n;document.getElementById('topRole').textContent=r?.name||'Sin rol';document.getElementById('sideRole').textContent=r?.name||'Sin rol';document.getElementById('lowCount').textContent=lowVariants().length;}
 
 function showPage(page,updateHash=true){if(!PAGE_NAMES[page])return;if(!can(page)){toast(`El rol ${currentRole().name} no tiene permiso para acceder a ${PAGE_NAMES[page].toLowerCase()}.`);return;}activePage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('[data-page]').forEach(b=>b.hidden=!can(b.dataset.page));document.getElementById('crumb').textContent=PAGE_NAMES[page];document.getElementById('sidebar').classList.remove('open');renderPage();if(updateHash&&location.hash!==`#${page}`){try{history.replaceState(null,'',`#${page}`)}catch(e){}}window.scrollTo({top:0,behavior:'smooth'});}
 

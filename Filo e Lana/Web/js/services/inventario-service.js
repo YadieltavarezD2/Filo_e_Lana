@@ -2,9 +2,10 @@
 import { supabase } from '../config/supabase.js';
 import { MovimientoInventario } from '../entities/MovimientoInventario.js';
 
+/** Consulta movimientos y registra cambios de stock usando la función SQL transaccional. */
 export class InventarioService {
 
-    // Consultar movimientos
+    /** Lista el historial de movimientos más recientes, incluyendo sus variantes. */
     static async obtenerMovimientos() {
         const { data, error } = await supabase
             .from('movimientos_inventario')
@@ -16,7 +17,7 @@ export class InventarioService {
         return data.map(m => new MovimientoInventario(m));
     }
 
-    // Consultar movimientos de una variante
+    /** Filtra el historial por variante de producto. */
     static async obtenerMovimientosPorVariante(varianteId) {
         const { data, error } = await supabase
             .from('movimientos_inventario')
@@ -29,7 +30,7 @@ export class InventarioService {
         return data.map(m => new MovimientoInventario(m));
     }
 
-    // Registrar cualquier movimiento
+    /** Ejecuta registrar_movimiento_inventario para mantener stock e historial sincronizados. */
     static async registrarMovimiento(
         varianteId,
         tipo,
@@ -53,7 +54,7 @@ export class InventarioService {
         return data;
     }
 
-    // Entrada de mercancía
+    /** Registra una entrada de mercancía. */
     static async registrarEntrada(varianteId, cantidad, motivo) {
         return this.registrarMovimiento(
             varianteId,
@@ -63,7 +64,7 @@ export class InventarioService {
         );
     }
 
-    // Salida de mercancía
+    /** Registra una salida de mercancía. */
     static async registrarSalida(varianteId, cantidad, motivo) {
         return this.registrarMovimiento(
             varianteId,
@@ -73,7 +74,7 @@ export class InventarioService {
         );
     }
 
-    // Ajustar existencia al nuevo valor final
+    /** Ajusta el stock a una cantidad final, no a una diferencia incremental. */
     static async ajustarStock(varianteId, stockFinal, motivo) {
         return this.registrarMovimiento(
             varianteId,
