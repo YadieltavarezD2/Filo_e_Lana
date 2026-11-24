@@ -36,10 +36,13 @@ function mountAdminLayout(){
           </div>
         </div>
       </aside>
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Cerrar menú" hidden></button>
       <main class="main">
         <header class="topbar">
           <div style="display:flex;align-items:center;gap:13px">
-            <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Abrir menú">☰</button>
+            <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
+              <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
             <div class="crumb">FiloConnect <span style="padding:0 6px;color:#aab7c2">/</span> <b id="crumb">Resumen general</b></div>
           </div>
           <div class="top-actions">

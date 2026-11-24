@@ -5,7 +5,6 @@ export class Producto {
         this.categoriaId = datos.categoria_id ?? null;
 
         this.nombre = datos.nombre ?? "";
-        this.slug = datos.slug ?? "";
         this.descripcion = datos.descripcion ?? null;
         this.imagenUrl = datos.imagen_url ?? null;
 

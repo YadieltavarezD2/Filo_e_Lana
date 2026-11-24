@@ -25,11 +25,11 @@
     <!-- ENCABEZADO -->
     <header class="account-header">
         <div class="header-logo">
-            <a href="index.html">Filo <span>e</span> Lana</a>
+            <a href="Index.html">Filo <span>e</span> Lana</a>
         </div>
 
         <div class="header-right">
-            <a href="index.html">
+            <a href="Index.html">
                 <i class="fas fa-store"></i>
                 Volver a la tienda
             </a>
@@ -38,7 +38,7 @@
 
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="account-layout">
+    <main class="account-layout" hidden>
 
         <!-- MENÚ LATERAL -->
         <aside class="account-sidebar">
@@ -48,57 +48,56 @@
                     <i class="fas fa-user"></i>
                 </div>
 
-                <h3>Mi cuenta</h3>
-                <p>Bienvenido a Filo e Lana</p>
+                <h3 id="account-name">Mi cuenta</h3>
+                <p id="account-email">Cargando cuenta…</p>
             </div>
 
             <nav class="account-menu">
 
                 <button class="menu-item active"
                         type="button"
-                        onclick="mostrarSeccion('personal', this)">
+                        data-section="personal">
                     <i class="fas fa-user"></i>
                     <span>Información personal</span>
                 </button>
 
                 <button class="menu-item"
                         type="button"
-                        onclick="mostrarSeccion('seguridad', this)">
+                        data-section="seguridad">
                     <i class="fas fa-lock"></i>
                     <span>Seguridad</span>
                 </button>
 
                 <button class="menu-item"
                         type="button"
-                        onclick="mostrarSeccion('direcciones', this)">
+                        data-section="direcciones">
                     <i class="fas fa-map-marker-alt"></i>
                     <span>Mis direcciones</span>
                 </button>
 
                 <button class="menu-item"
                         type="button"
-                        onclick="mostrarSeccion('carrito', this)">
+                        data-section="carrito">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Mi carrito</span>
                 </button>
 
                 <button class="menu-item"
                         type="button"
-                        onclick="mostrarSeccion('pedidos', this)">
+                        data-section="pedidos">
                     <i class="fas fa-box"></i>
                     <span>Mis pedidos</span>
                 </button>
 
                 <button class="menu-item"
                         type="button"
-                        onclick="mostrarSeccion('pagos', this)">
+                        data-section="pagos">
                     <i class="fas fa-credit-card"></i>
                     <span>Métodos de pago</span>
                 </button>
 
                 <button class="menu-item logout-item"
-                        type="button"
-                        onclick="cerrarSesion()">
+                        type="button" id="logout-button">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Cerrar sesión</span>
                 </button>
@@ -131,7 +130,6 @@
                                 <label for="nombre">Nombre</label>
                                 <input type="text" id="nombre"
                                        placeholder="Tu nombre"
-                                       value="María"
                                        required>
                             </div>
 
@@ -139,7 +137,6 @@
                                 <label for="apellido">Apellido</label>
                                 <input type="text" id="apellido"
                                        placeholder="Tu apellido"
-                                       value="Cliente"
                                        required>
                             </div>
 
@@ -147,16 +144,16 @@
                                 <label for="correo">Correo electrónico</label>
                                 <input type="email" id="correo"
                                        placeholder="correo@ejemplo.com"
-                                       value="maria@email.com"
-                                       required>
+                                       readonly
+                                       aria-describedby="correo-ayuda">
+                                <small id="correo-ayuda" class="field-help">Este es el correo asociado a tu cuenta y no se puede cambiar desde aquí.</small>
                             </div>
 
                             <div class="form-group">
                                 <label for="telefono">Número de teléfono</label>
                                 <input type="tel" id="telefono"
                                        placeholder="809-000-0000"
-                                       value="809-000-0000"
-                                       required>
+                                       autocomplete="tel">
                             </div>
 
                         </div>
@@ -243,8 +240,7 @@
 
                     <button class="btn-primary"
                             type="button"
-                            id="btnAgregarDireccion"
-                            onclick="abrirFormularioDireccion()">
+                            id="btnAgregarDireccion">
                         <i class="fas fa-plus"></i>
                         Agregar dirección
                     </button>
@@ -252,50 +248,11 @@
 
                 <!-- LISTA DE DIRECCIONES -->
                 <div id="listaDirecciones">
-
-                    <div class="address-card">
-
-                        <div class="address-info">
-
-                            <span class="address-tag">
-                                Dirección principal
-                            </span>
-
-                            <h3>María Cliente</h3>
-
-                            <p>
-                                <i class="fas fa-phone"></i>
-                                809-000-0000
-                            </p>
-
-                            <p>
-                                <i class="fas fa-map-marker-alt"></i>
-                                Santo Domingo, Distrito Nacional
-                            </p>
-
-                            <p>
-                                <i class="fas fa-truck"></i>
-                                Empresa de transporte: Pendiente de configurar
-                            </p>
-
-                        </div>
-
-                        <div class="address-actions">
-                            <button class="btn-edit"
-                                    type="button"
-                                    onclick="editarDireccion()">
-                                <i class="fas fa-edit"></i> Editar
-                            </button>
-
-                            <button class="btn-delete"
-                                    type="button"
-                                    onclick="eliminarDireccion()">
-                                <i class="fas fa-trash"></i> Eliminar
-                            </button>
-                        </div>
-
+                    <div class="empty-state">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>No tienes direcciones guardadas</h3>
+                        <p>Agrega una dirección para recibir tus pedidos.</p>
                     </div>
-
                 </div>
 
 
@@ -401,7 +358,7 @@
 
                             <button type="button"
                                     class="btn-cancelar"
-                                    onclick="cancelarDireccion()">
+                                    id="cancelarDireccion">
                                 Cancelar
                             </button>
 
@@ -437,7 +394,7 @@
                                 tus productos favoritos.
                             </p>
 
-                            <a href="index.html" class="btn-primary">
+                            <a href="Index.html" class="btn-primary">
                                 Ir a la tienda
                             </a>
                         </div>
@@ -463,7 +420,7 @@
                         </div>
 
                         <button type="button" class="btn-primary"
-                                onclick="irAlPago()">
+                                id="irAlPago">
                             Continuar con la compra
                         </button>
 
@@ -529,19 +486,12 @@
                         <h3>Transferencia bancaria</h3>
 
                         <p>
-                            Puedes realizar el pago mediante
-                            transferencia bancaria.
+                            Los datos de transferencia se compartirán contigo
+                            cuando la tienda confirme tu pedido.
                         </p>
 
-                        <div class="bank-details">
-                            <p><strong>Banco:</strong> Nombre del banco</p>
-                            <p><strong>Beneficiario:</strong> Filo e Lana</p>
-                            <p><strong>Cuenta:</strong> XXXX-XXXX-XXXX</p>
-                            <p><strong>Tipo:</strong> Ahorros</p>
-                        </div>
-
                         <span class="payment-status">
-                            Disponible
+                            Confirmación pendiente
                         </span>
 
                     </div>
@@ -553,16 +503,15 @@
                             <i class="fas fa-money-bill-wave"></i>
                         </div>
 
-                        <h3>Otros métodos de pago</h3>
+                        <h3>Pago al retirar</h3>
 
                         <p>
-                            Las opciones adicionales de pago
-                            dependerán de las modalidades habilitadas
-                            por Filo e Lana.
+                            Si eliges retirar tu pedido en la tienda, confirma
+                            con el equipo qué métodos de pago están disponibles.
                         </p>
 
                         <span class="payment-status">
-                            Por confirmar
+                            Consultar disponibilidad
                         </span>
 
                     </div>
@@ -597,69 +546,7 @@
 </div>
 
 
-<!-- NAVEGACIÓN ENTRE SECCIONES -->
-<script>
-    function mostrarSeccion(id, boton) {
-
-        // Ocultar todas las secciones
-        document.querySelectorAll(".account-section").forEach(seccion => {
-            seccion.style.display = "none";
-        });
-
-        // Quitar estado activo de todos los botones
-        document.querySelectorAll(".menu-item").forEach(item => {
-            item.classList.remove("active");
-        });
-
-        // Mostrar sección seleccionada
-        const seccionSeleccionada = document.getElementById(id);
-
-        if (seccionSeleccionada) {
-            seccionSeleccionada.style.display = "block";
-        }
-
-        // Activar botón seleccionado
-        if (boton) {
-            boton.classList.add("active");
-        }
-    }
-
-    // Mostrar información personal al entrar
-    document.addEventListener("DOMContentLoaded", function() {
-        mostrarSeccion(
-            "personal",
-            document.querySelector('[data-section="personal"]') ||
-            document.querySelector(".menu-item")
-        );
-    });
-
-    // Cerrar sesión (demostración)
-    function cerrarSesion() {
-        const confirmar = confirm("¿Deseas cerrar sesión?");
-
-        if (confirmar) {
-            window.location.href = "login.html";
-        }
-    }
-
-    // Formulario de dirección
-    function abrirFormularioDireccion() {
-        document.getElementById("formDireccion").reset();
-
-        document.getElementById("tituloFormulario").textContent =
-            "Agregar dirección";
-
-        document.getElementById("formularioDireccion").style.display = "block";
-    }
-
-    function cancelarDireccion() {
-        document.getElementById("formularioDireccion").style.display = "none";
-        document.getElementById("formDireccion").reset();
-    }
-</script>
-
-<!-- Archivo JavaScript -->
-<script src="../../js/utils/Mi_Cuenta.js"></script>
+<script type="module" src="../../js/pages/account.js"></script>
 
 </body>
 </html>

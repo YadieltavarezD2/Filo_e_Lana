@@ -7,7 +7,9 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 // Verificar que existan las credenciales
 if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Faltan las variables de conexión de Supabase.');
+    throw new Error(
+        'Configura VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en Web/.env.local.'
+    );
 }
 
 // Crear el cliente de Supabase

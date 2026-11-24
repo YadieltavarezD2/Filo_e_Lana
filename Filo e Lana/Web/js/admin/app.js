@@ -7,7 +7,7 @@ function moduleUrl(page){
 
 // Navegación entre páginas HTML independientes.
 document.addEventListener('click',e=>{
-  const page=e.target.closest('[data-page]');
+  const page=e.target.closest('button[data-page]');
   if(page){
     const target=page.dataset.page;
     if(PAGE_NAMES[target]){
@@ -21,7 +21,6 @@ document.addEventListener('click',e=>{
   if(action)handleAction(action);
 });
 
-document.addEventListener('submit',e=>{if(e.target.id==='entityForm'){e.preventDefault();saveForm(e.target);}});
 document.addEventListener('input',e=>{if(e.target.matches('[data-search]'))filterRows(e.target.value);});
 document.addEventListener('change',e=>{
   if(e.target.id==='roleSimulator'){
@@ -48,15 +47,36 @@ document.addEventListener('change',e=>{
     reader.onload=()=>{try{
       const parsed=JSON.parse(reader.result);
       if(!parsed.products||!parsed.roles||!parsed.users)throw new Error('El archivo no contiene una copia FiloConnect válida.');
-      if(confirm('¿Restaurar esta copia? Los datos locales actuales serán reemplazados.')){state=parsed;saveState();window.location.href=moduleUrl('dashboard');}
+      if(confirm('¿Restaurar esta copia? Los datos locales actuales serán reemplazados.')){if(Array.isArray(parsed.products))parsed.products.forEach(p=>{if(p&&typeof p==='object')delete p.slug;});state=parsed;saveState();window.location.href=moduleUrl('dashboard');}
     }catch(err){toast(err.message||'No se pudo leer el archivo.')}};
     reader.readAsText(file);
   }
 });
 
-document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+const menuButton=document.getElementById('menuBtn');
+const sidebar=document.getElementById('sidebar');
+const sidebarBackdrop=document.getElementById('sidebarBackdrop');
+function setMobileMenuOpen(isOpen){
+  const shouldOpen=Boolean(isOpen);
+  sidebar.classList.toggle('open',shouldOpen);
+  sidebarBackdrop.hidden=!shouldOpen;
+  document.body.classList.toggle('menu-open',shouldOpen);
+  const isOpenNow=sidebar.classList.contains('open');
+  menuButton.setAttribute('aria-expanded',String(isOpenNow));
+  menuButton.setAttribute('aria-label',isOpenNow?'Cerrar menú':'Abrir menú');
+}
+menuButton.addEventListener('click',()=>{
+  setMobileMenuOpen(!sidebar.classList.contains('open'));
+});
+sidebarBackdrop.addEventListener('click',()=>setMobileMenuOpen(false));
 document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')modalClose();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')modalClose();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    modalClose();
+    setMobileMenuOpen(false);
+    menuButton.focus();
+  }
+});
 
 // Cada HTML declara su módulo mediante data-page en <html>.
 const requested=document.documentElement.dataset.page||(location.hash||'').replace('#','');

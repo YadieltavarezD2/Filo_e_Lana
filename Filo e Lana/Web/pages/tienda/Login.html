@@ -53,6 +53,10 @@
                 <!-- FORMULARIOS -->
                 <div class="auth-content">
 
+                    <a class="auth-back-link" href="Index.html">
+                        ← Volver a la tienda
+                    </a>
+
                     <div class="auth-tabs">
 
                         <button class="auth-tab active"
@@ -71,6 +75,7 @@
 
                     </div>
 
+                    <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden></p>
 
                     <!-- INICIAR SESIÓN -->
                     <form class="auth-form" id="login-form">
@@ -90,6 +95,8 @@
                                 type="email"
                                 id="login-email"
                                 placeholder="ejemplo@correo.com"
+                                autocomplete="email"
+                                required
                             >
                         </div>
 
@@ -100,6 +107,8 @@
                                 type="password"
                                 id="login-password"
                                 placeholder="Ingresa tu contraseña"
+                                autocomplete="current-password"
+                                required
                             >
                         </div>
 
@@ -110,11 +119,10 @@
                                 Recordarme
                             </label>
 
-                            <a href="#">¿Olvidaste tu contraseña?</a>
-
+                            <a href="#" id="forgot-password-link">¿Olvidaste tu contraseña?</a>
                         </div>
 
-                        <button type="button" class="auth-submit">
+                        <button type="submit" class="auth-submit">
                             Iniciar sesión
                         </button>
 
@@ -146,6 +154,8 @@
                                 type="text"
                                 id="register-name"
                                 placeholder="Tu nombre"
+                                autocomplete="name"
+                                required
                             >
                         </div>
 
@@ -156,6 +166,8 @@
                                 type="email"
                                 id="register-email"
                                 placeholder="ejemplo@correo.com"
+                                autocomplete="email"
+                                required
                             >
                         </div>
 
@@ -166,6 +178,9 @@
                                 type="password"
                                 id="register-password"
                                 placeholder="Crea una contraseña"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
                             >
                         </div>
 
@@ -178,10 +193,13 @@
                                 type="password"
                                 id="confirm-password"
                                 placeholder="Repite tu contraseña"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
                             >
                         </div>
 
-                        <button type="button" class="auth-submit">
+                        <button type="submit" class="auth-submit">
                             Crear mi cuenta
                         </button>
 
