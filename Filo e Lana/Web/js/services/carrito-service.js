@@ -8,7 +8,16 @@ export class CarritoService {
     static async obtenerCarritoActivo(usuarioId) {
         const { data, error } = await supabase
             .from('carritos')
-            .select('*, items_carrito(*)')
+           .select(`
+    *,
+    items_carrito(
+        *,
+        variantes_producto(
+            *,
+            productos(*)
+        )
+    )
+`)
             .eq('usuario_id', usuarioId)
             .eq('completado', false)
             .maybeSingle();
@@ -47,7 +56,16 @@ export class CarritoService {
     static async obtenerHistorial(usuarioId) {
         const { data, error } = await supabase
             .from('carritos')
-            .select('*')
+           .select(`
+    *,
+    items_carrito(
+        *,
+        variantes_producto(
+            *,
+            productos(*)
+        )
+    )
+`)
             .eq('usuario_id', usuarioId)
             .eq('completado', true)
             .order('actualizado_en', { ascending: false });
