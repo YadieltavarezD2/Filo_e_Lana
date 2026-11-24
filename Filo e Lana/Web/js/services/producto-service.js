@@ -34,20 +34,6 @@ export class ProductoService {
         return new Producto(data);
     }
 
-    // Buscar por slug
-    static async obtenerPorSlug(slug) {
-        const { data, error } = await supabase
-            .from('productos')
-            .select('*, categorias(*), variantes_producto(*)')
-            .eq('slug', slug)
-            .eq('estado', true)
-            .single();
-
-        if (error) throw error;
-
-        return new Producto(data);
-    }
-
     // Crear producto
     static async crearProducto(producto) {
         const { data, error } = await supabase
