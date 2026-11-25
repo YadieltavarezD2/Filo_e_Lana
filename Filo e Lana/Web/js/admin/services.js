@@ -26,15 +26,6 @@ async function toggleState(type,id){
   }catch(e){console.error(e);toast(e.message||'No se pudo actualizar.');}
 }
 
-async function deleteRole(id){
-  const r=state.roles.find(x=>String(x.id)===String(id));if(!r)return;
-  if(r.fixed){toast('Los roles iniciales no se pueden eliminar.');return;}
-  if(state.profiles.some(u=>String(u.roleId)===String(r.id))){toast('No puedes eliminar un rol asignado a usuarios.');return;}
-  if(!confirm(`¿Eliminar el rol ${r.name}?`))return;
-  try{await window.panelDB.deleteRole(r.id);await reloadAndRender('Rol eliminado.');}
-  catch(e){toast(e.message||'No se pudo eliminar el rol.');}
-}
-
 async function logout(){
   try{await window.panelDB.signOut();}catch(e){console.warn(e);}
   location.replace('../tienda/Login.html');
@@ -54,26 +45,6 @@ function exportData(kind){let headers=[],rows=[];
   downloadFile(`filoconnect_${kind}_${new Date().toISOString().slice(0,10)}.csv`,[headers,...rows].map(r=>r.map(csvEscape).join(',')).join('\r\n'));toast('Archivo CSV preparado.')}
 
 function backup(){const {session,...data}=state;downloadFile(`filoconnect_respaldo_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(data,null,2),'application/json');toast('Copia descargada.');}
-
-async function saveSettings(){
-  const val=id=>document.getElementById('set-'+id);const s={...state.settings};
-  try{
-    if(val('businessName')){
-      if(!val('businessName').value.trim()||!val('systemName').value.trim())throw new Error('Completa el nombre del negocio y del sistema.');
-      s.businessName=val('businessName').value.trim();s.systemName=val('systemName').value.trim();s.email=val('email').value.trim();
-      if(s.email&&!/^\S+@\S+\.\S+$/.test(s.email))throw new Error('El correo de contacto no tiene un formato válido.');
-      s.currency=val('currency').value;s.description=val('description').value;s.maintenance=val('maintenance').checked;
-    }else if(val('defaultMin')){
-      const n=Number(val('defaultMin').value);if(!Number.isInteger(n)||n<0)throw new Error('El stock mínimo debe ser un entero ≥ 0.');
-      s.defaultMin=n;s.unit=val('unit').value;s.lowAlerts=val('lowAlerts').checked;s.preventNegative=val('preventNegative').checked;s.history=val('history').checked;
-    }else if(val('authRequired')){
-      const m=Number(val('sessionMinutes').value);if(!Number.isInteger(m)||m<5)throw new Error('El tiempo de sesión mínimo es 5 minutos.');
-      s.authRequired=val('authRequired').checked;s.activityLog=val('activityLog').checked;s.sessionMinutes=m;
-    }else if(val('compact')){s.compact=val('compact').checked;}
-    await window.panelDB.saveSettings(s);
-    state.settings=s;renderPage();toast('Configuración guardada en la base de datos.');
-  }catch(e){toast(e.message||'No se pudo guardar la configuración.');}
-}
 
 let _toastTimer=null;
 function toast(msg){const t=document.getElementById('toastBox');if(!t)return alert(msg);t.textContent=msg;t.classList.add('show');clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>t.classList.remove('show'),3500)}

@@ -1,12 +1,13 @@
 'use strict';
 // Estado en memoria: se llena SIEMPRE desde la base de datos (ver app.js -> refreshAll).
-const PAGE_NAMES={dashboard:'Resumen general',productos:'Productos',categorias:'Categorías',inventario:'Inventario',movimientos:'Movimientos',pedidos:'Pedidos',reportes:'Reportes',usuarios:'Usuarios (clientes)',perfiles:'Perfiles administrativos',roles:'Roles y permisos',configuracion:'Configuración del panel'};
-const PAGE_ICONS={dashboard:'⌂',productos:'▦',categorias:'▤',inventario:'▧',movimientos:'⇄',pedidos:'▣',reportes:'▥',usuarios:'♙',perfiles:'♔',roles:'♧',configuracion:'⚙'};
+const PAGE_NAMES={dashboard:'Resumen general',productos:'Productos',categorias:'Categorías',inventario:'Inventario',movimientos:'Movimientos',pedidos:'Pedidos',reportes:'Reportes',usuarios:'Usuarios (clientes)',perfiles:'Perfiles administrativos',respaldos:'Copias de seguridad'};
+const PAGE_ICONS={dashboard:'⌂',productos:'▦',categorias:'▤',inventario:'▧',movimientos:'⇄',pedidos:'▣',reportes:'▥',usuarios:'♙',perfiles:'♔',respaldos:'⛁'};
 const ALL_PAGES=Object.keys(PAGE_NAMES);
-const DEFAULT_SETTINGS={businessName:'Filo e Lana',systemName:'FiloConnect',email:'',currency:'DOP',description:'',defaultMin:8,unit:'Unidad',lowAlerts:true,preventNegative:true,history:true,maintenance:false,authRequired:true,activityLog:true,sessionMinutes:30,compact:false};
+// Datos fijos del sistema.
+const DEFAULT_SETTINGS={businessName:'Filo e Lana',systemName:'FiloConnect',currency:'DOP',email:'',defaultMin:8,lowAlerts:true};
 
 let state={categories:[],products:[],roles:[],profiles:[],clients:[],movements:[],orders:[],settings:{...DEFAULT_SETTINGS},session:{userId:null,roleId:null,role:null,name:'',email:''}};
-let activePage='dashboard';let toastTimer=null;let settingsTabId='general';
+let activePage='dashboard';let toastTimer=null;
 
 function escapeHtml(v=''){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(v){return new Intl.NumberFormat('es-DO',{style:'currency',currency:state?.settings?.currency||'DOP',maximumFractionDigits:2}).format(Number(v)||0)}

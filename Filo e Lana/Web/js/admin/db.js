@@ -4,7 +4,7 @@ import { supabase } from '../config/supabase.js';
 const BUCKET = 'productos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const FIXED_ROLES = ['Administrador', 'Inventario', 'Ventas'];
-const ALL = ['dashboard', 'productos', 'categorias', 'inventario', 'movimientos', 'pedidos', 'reportes', 'usuarios', 'perfiles', 'roles', 'configuracion'];
+const ALL = ['dashboard', 'productos', 'categorias', 'inventario', 'movimientos', 'pedidos', 'reportes', 'usuarios', 'perfiles', 'respaldos'];
 const ROLE_DEFAULTS = {
     Administrador: ALL,
     Inventario: ['dashboard', 'productos', 'categorias', 'inventario', 'movimientos', 'reportes'],
@@ -58,7 +58,7 @@ export function mapRole(r) {
     if (!r) return null;
     return {
         id: r.id, name: r.nombre, description: r.descripcion || '', active: r.estado !== false,
-        permissions: Array.isArray(r.permisos) && r.permisos.length ? r.permisos : (ROLE_DEFAULTS[r.nombre] || ['dashboard']),
+        permissions: ROLE_DEFAULTS[r.nombre] || ['dashboard'],
         fixed: FIXED_ROLES.includes(r.nombre)
     };
 }
@@ -120,16 +120,6 @@ export const panelDB = {
 
     async signOut() { ok(await supabase.auth.signOut()); },
 
-    async loadSettings() {
-        const { data, error } = await supabase.from('configuracion_panel').select('datos').eq('id', 1).maybeSingle();
-        if (error) { console.warn('Configuración:', error.message); return {}; }
-        return data?.datos || {};
-    },
-
-    async saveSettings(settings) {
-        ok(await supabase.from('configuracion_panel').upsert({ id: 1, datos: settings, actualizado_en: new Date().toISOString() }));
-    },
-
     // Carga todo. Si una tabla no es accesible para el rol, se devuelve vacía y se reporta en warnings.
     async loadAll() {
         const warnings = [];
@@ -157,6 +147,82 @@ export const panelDB = {
             clients: clientes.map(mapClient),
             warnings
         };
+    },
+
+    // ----- Respaldos -----
+    // Lee las tablas completas (filas tal cual están en la BD).
+    async exportBackup() {
+        const tables = ['categorias', 'productos', 'variantes_producto', 'roles', 'perfiles', 'usuarios',
+            'pedidos', 'detalle_pedidos', 'movimientos_inventario'];
+        const datos = {};
+        for (const t of tables) {
+            const rows = [];
+            for (let from = 0; ; from += 1000) {
+                const chunk = ok(await supabase.from(t).select('*').order('id').range(from, from + 999));
+                rows.push(...chunk);
+                if (chunk.length < 1000) break;
+            }
+            datos[t] = rows;
+        }
+        return datos;
+    },
+
+    // Restaura catálogo y roles: actualiza lo existente y crea lo que falte.
+    // No borra registros creados después del respaldo. El stock se corrige con movimientos (AJUSTE/ENTRADA).
+    async restoreBackup(datos, onStep = () => {}) {
+        const res = { categorias: 0, productos: 0, variantes: 0, roles: 0, ajustes: 0 };
+        const pick = (row, keys) => Object.fromEntries(keys.filter(k => k in row).map(k => [k, row[k]]));
+
+        onStep('Restaurando categorías…');
+        const catNow = ok(await supabase.from('categorias').select('id, nombre'));
+        const catMap = new Map();
+        for (const c of datos.categorias || []) {
+            const row = pick(c, ['nombre', 'descripcion', 'estado']);
+            const target = catNow.find(x => x.id === c.id) || catNow.find(x => x.nombre.toLowerCase() === String(c.nombre).toLowerCase());
+            if (target) { ok(await supabase.from('categorias').update(row).eq('id', target.id)); catMap.set(c.id, target.id); }
+            else { const n = ok(await supabase.from('categorias').insert(row).select('id').single()); catMap.set(c.id, n.id); catNow.push({ id: n.id, nombre: c.nombre }); }
+            res.categorias++;
+        }
+
+        onStep('Restaurando productos…');
+        const prodNow = new Set(ok(await supabase.from('productos').select('id')).map(x => x.id));
+        const prodMap = new Map();
+        for (const p of datos.productos || []) {
+            const row = pick(p, ['nombre', 'descripcion', 'ficha_tecnica', 'imagen_url', 'estado']);
+            row.categoria_id = catMap.get(p.categoria_id) ?? p.categoria_id;
+            if (prodNow.has(p.id)) { ok(await supabase.from('productos').update(row).eq('id', p.id)); prodMap.set(p.id, p.id); }
+            else { const n = ok(await supabase.from('productos').insert(row).select('id').single()); prodMap.set(p.id, n.id); }
+            res.productos++;
+        }
+
+        onStep('Restaurando variantes y stock…');
+        const varNow = new Map(ok(await supabase.from('variantes_producto').select('id, stock')).map(x => [x.id, x.stock]));
+        for (const v of datos.variantes_producto || []) {
+            const productoId = prodMap.get(v.producto_id);
+            if (!productoId) continue;
+            const row = pick(v, ['color', 'tamano', 'tamaño', 'presentacion', 'precio', 'estado']);
+            row.producto_id = productoId;
+            const stock = Math.max(0, Number(v.stock) || 0);
+            if (varNow.has(v.id)) {
+                ok(await supabase.from('variantes_producto').update(row).eq('id', v.id));
+                if (Number(varNow.get(v.id)) !== stock) { await movement(v.id, 'AJUSTE', stock, 'Restauración de respaldo'); res.ajustes++; }
+            } else {
+                const n = ok(await supabase.from('variantes_producto').insert({ ...row, stock: 0 }).select('id').single());
+                if (stock > 0) { await movement(n.id, 'ENTRADA', stock, 'Restauración de respaldo'); res.ajustes++; }
+            }
+            res.variantes++;
+        }
+
+        onStep('Restaurando roles…');
+        const rolNow = ok(await supabase.from('roles').select('id, nombre'));
+        for (const r of datos.roles || []) {
+            const row = pick(r, ['nombre', 'descripcion', 'estado']);
+            const target = rolNow.find(x => x.nombre.toLowerCase() === String(r.nombre).toLowerCase());
+            if (target) ok(await supabase.from('roles').update(row).eq('id', target.id));
+            else ok(await supabase.from('roles').insert(row));
+            res.roles++;
+        }
+        return res;
     },
 
     // ----- Categorías -----
@@ -243,15 +309,6 @@ export const panelDB = {
     async setOrderStatus(id, status) {
         ok(await supabase.from('pedidos').update({ estado: status, actualizado_en: new Date().toISOString() }).eq('id', id));
     },
-
-    // ----- Roles -----
-    async saveRole(d, permissions) {
-        const row = { nombre: d.name.trim(), descripcion: d.description.trim() || null, permisos: permissions, estado: true };
-        if (!row.nombre) throw new Error('El nombre del rol es obligatorio.');
-        if (d.id) ok(await supabase.from('roles').update(row).eq('id', d.id));
-        else ok(await supabase.from('roles').insert(row));
-    },
-    async deleteRole(id) { ok(await supabase.from('roles').delete().eq('id', id)); },
 
     // ----- Clientes (tabla usuarios) -----
     async saveClient(d) {

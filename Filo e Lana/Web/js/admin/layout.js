@@ -27,8 +27,7 @@ function mountAdminLayout(){
         <nav class="nav" id="navAdmin" style="display:none">
           <button data-page="usuarios"><span class="ico">♙</span>Usuarios</button>
           <button data-page="perfiles"><span class="ico">♔</span>Perfiles</button>
-          <button data-page="roles"><span class="ico">♧</span>Roles y permisos</button>
-          <button data-page="configuracion"><span class="ico">⚙</span>Configuración del panel</button>
+          <button data-page="respaldos"><span class="ico">⛁</span>Copias de seguridad</button>
         </nav>
         <div class="sidebar-bottom">
           <div class="profile-mini">

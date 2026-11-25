@@ -87,8 +87,7 @@ async function initializeAdminPanel(){
     if(!ses.perfil){fatal('<strong>Sin acceso</strong>Tu cuenta no tiene un perfil de personal. Pide a un administrador que te asigne un rol.<br><br><button class="btn btn-light btn-sm" data-action="logout">Cerrar sesión</button>');return;}
     if(ses.perfil.estado===false){fatal('<strong>Cuenta desactivada</strong>Tu perfil está inactivo.<br><br><button class="btn btn-light btn-sm" data-action="logout">Cerrar sesión</button>');return;}
     state.session={userId:ses.perfil.id,roleId:ses.perfil.rol_id,role:db.mapRole(ses.perfil.roles),name:ses.perfil.nombre_mostrar,email:ses.user.email};
-    const [settings]=await Promise.all([db.loadSettings(),refreshAll()]);
-    state.settings={...DEFAULT_SETTINGS,...settings};
+    await refreshAll();
   }catch(error){
     console.error(error);
     fatal(`<strong>No se pudo conectar</strong>${escapeHtml(error.message||'Error de conexión')}`);
