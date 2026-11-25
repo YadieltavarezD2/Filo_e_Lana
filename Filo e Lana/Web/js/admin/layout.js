@@ -141,22 +141,7 @@ function mountAdminLayout() {
 
             </main>
         </div>
-<<<<<<< HEAD
-<<<<<<< HEAD
 
-        <div class="modal-backdrop" id="modalBackdrop" role="presentation">
-            <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-
-                <div class="modal-head">
-                    <h2 id="modalTitle">Formulario</h2>
-                    <button class="close" data-action="close-modal" aria-label="Cerrar">×</button>
-                </div>
-
-                <div id="modalContent"></div>
-
-=======
-=======
->>>>>>> df1e2558f25b79c2a0acb4f517157cf51271f404
         <div class="side-label" data-nav-label="navGeneral" style="display:none">General</div>
         <nav class="nav" id="navGeneral" style="display:none">
           <button data-page="dashboard"><span class="ico">⌂</span>Resumen general</button>
@@ -193,10 +178,7 @@ function mountAdminLayout() {
             <button class="btn btn-light btn-sm" data-action="logout" type="button">Cerrar sesión</button>
             <div class="top-user"><div class="avatar" id="topAvatar">FL</div>
               <div class="user-text"><strong id="topName">—</strong><small id="topRole">—</small></div>
-<<<<<<< HEAD
->>>>>>> 7fd71c14c2beca44b6beddf1f0546404d9a32c59
-=======
->>>>>>> df1e2558f25b79c2a0acb4f517157cf51271f404
+
             </div>
         </div>
 
