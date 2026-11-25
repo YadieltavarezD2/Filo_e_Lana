@@ -4,11 +4,18 @@ import { Pedido } from '../entities/Pedido.js';
 
 export class PedidoService {
 
-    // Obtener mis pedidos
+    // Obtener únicamente los pedidos del usuario autenticado
     static async obtenerMisPedidos() {
+        const { data: { user }, error: authError } =
+            await supabase.auth.getUser();
+
+        if (authError) throw authError;
+        if (!user) throw new Error('Debes iniciar sesión.');
+
         const { data, error } = await supabase
             .from('pedidos')
             .select('*')
+            .eq('usuario_id', user.id)
             .order('fecha_pedido', { ascending: false });
 
         if (error) throw error;

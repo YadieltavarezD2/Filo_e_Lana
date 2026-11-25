@@ -1,4 +1,3 @@
-
 import { defineConfig } from 'vite';
 import { resolve, relative } from 'node:path';
 import { cpSync, readdirSync } from 'node:fs';
@@ -70,5 +69,3 @@ export default defineConfig({
         }
     }
 });
-
-

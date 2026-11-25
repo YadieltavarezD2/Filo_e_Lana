@@ -5,7 +5,7 @@ export class VarianteProducto {
         this.productoId = datos.producto_id ?? null;
 
         this.color = datos.color ?? null;
-        this.tamaño = datos.tamaño ?? null;
+        this.tamano = datos.tamano ?? null;
         this.presentacion = datos.presentacion ?? null;
 
         this.precio = Number(datos.precio ?? 0);
@@ -14,11 +14,15 @@ export class VarianteProducto {
         this.imagenUrl = datos.imagen_url ?? null;
         this.estado = datos.estado ?? true;
 
-        // Información básica del producto, si viene relacionada.
+        // Información del producto relacionado.
         this.producto = datos.productos
             ? {
                 id: datos.productos.id,
-                nombre: datos.productos.nombre
+                nombre: datos.productos.nombre,
+                descripcion: datos.productos.descripcion ?? null,
+                imagenUrl: datos.productos.imagen_url ?? null,
+                fichaTecnica: datos.productos.ficha_tecnica ?? null,
+                estado: datos.productos.estado ?? true
             }
             : null;
 

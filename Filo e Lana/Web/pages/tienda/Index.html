@@ -182,95 +182,6 @@
         class="cart-drawer-backdrop"
     ></div>
 
-    <aside
-        id="cart-drawer"
-        class="cart-drawer"
-        aria-label="Cesta de compra"
-    >
-
-        <!-- Cabecera -->
-        <div class="drawer-head">
-
-            <h3 style="font-size: 18px;">
-                Tu Cesta de Compra
-            </h3>
-
-            <button
-                id="btn-close-cart"
-                class="close-btn"
-                style="position: static;"
-                type="button"
-                aria-label="Cerrar cesta"
-            >
-                &times;
-            </button>
-
-        </div>
-
-
-        <!-- Productos de la cesta -->
-        <div
-            id="cart-drawer-items"
-            class="drawer-body"
-        >
-
-            <!-- Los artículos se cargarán dinámicamente -->
-
-        </div>
-
-
-        <!-- Pie de la cesta -->
-        <div class="drawer-foot">
-
-            <div
-                style="
-                    display: flex;
-                    justify-content: space-between;
-                    margin-bottom: 12px;
-                    font-size: 14px;
-                "
-            >
-
-                <span>Subtotal:</span>
-
-                <strong
-                    id="cart-drawer-subtotal"
-                    class="price tabular-nums"
-                    style="color: var(--color-primary);"
-                >
-                    RD$ 0.00
-                </strong>
-
-            </div>
-
-
-            <div
-                style="
-                    font-size: 11px;
-                    color: var(--color-text-muted);
-                    margin-bottom: 14px;
-                    background: #fff;
-                    padding: 8px;
-                    border-radius: var(--radius-sm);
-                    border: 1px solid var(--border-color);
-                "
-            >
-                Retiro en tienda gratuito en Piantini o envío express nacional (+RD$ 250.00).
-            </div>
-
-
-            <button
-                id="btn-checkout-drawer"
-                class="btn-primary"
-                type="button"
-            >
-                Tramitar Pedido
-            </button>
-
-        </div>
-
-    </aside>
-
 
 
     <!-- =====================================
@@ -282,7 +193,7 @@
 </footer>
 <script src="../../js/components/header.js"></script>
 <script src="../../js/components/footer.js"></script>
-<script src="../../js/components/carrito-sidebar.js"></script>
+<script type="module" src="../../js/components/carrito-sidebar.js"></script>
 
 <script type="module" src="../../js/pages/tienda/catalogo.js"></script>
 </body>
