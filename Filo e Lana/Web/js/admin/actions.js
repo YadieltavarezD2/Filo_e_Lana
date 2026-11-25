@@ -1,1 +1,30 @@
-function handleAction(el){const a=el.dataset.action,id=el.dataset.id;const needs={ 'new-user':'usuarios','edit-user':'usuarios','toggle-user':'usuarios','new-role':'roles','edit-role':'roles','delete-role':'roles','new-product':'inventario','edit-product':'inventario','toggle-product':'inventario','product-variants':'inventario','new-category':'inventario','edit-category':'inventario','toggle-category':'inventario','new-variant':'inventario','new-variant-for-product':'inventario','edit-variant':'inventario','new-movement':'movimientos','new-movement-variant':'movimientos','view-order':'pedidos','edit-order':'pedidos' };if(needs[a]&&!can(needs[a])){toast('Tu rol no tiene permiso para realizar esta acción.');return;}if(a==='close-modal')return modalClose();if(a==='new-user')return openUserForm();if(a==='edit-user')return openUserForm(id);if(a==='toggle-user')return toggleState('user',id);if(a==='new-product')return openProductForm();if(a==='edit-product')return openProductForm(id);if(a==='toggle-product')return toggleState('product',id);if(a==='product-variants')return openProductVariants(id);if(a==='new-category')return openCategoryForm();if(a==='edit-category')return openCategoryForm(id);if(a==='toggle-category')return toggleState('category',id);if(a==='new-variant'){toast('Las variantes se crean y administran desde el apartado Productos.');return;}if(a==='new-variant-for-product')return openVariantForm(null,id);if(a==='edit-variant')return openVariantForm(id);if(a==='new-movement')return openMovementForm();if(a==='new-movement-variant')return openMovementForm(id);if(a==='new-role')return openRoleForm();if(a==='edit-role')return openRoleForm(id);if(a==='delete-role')return deleteRole(id);if(a==='view-order')return orderDetail(id);if(a==='edit-order')return orderEdit(id);if(a==='export')return exportData(el.dataset.kind);if(a==='settings-tab'){settingsTabId=id;renderPage();return;}if(a==='save-settings')return saveSettings();if(a==='backup')return backup();if(a==='reset-demo')return resetDemo();}
+function handleAction(el){
+  const a=el.dataset.action,id=el.dataset.id;
+  const needs={'new-profile':'perfiles','edit-profile':'perfiles','toggle-profile':'perfiles','view-client':'usuarios','edit-client':'usuarios','toggle-client':'usuarios','new-product':'inventario','edit-product':'inventario','toggle-product':'inventario','product-variants':'inventario','new-category':'inventario','edit-category':'inventario','toggle-category':'inventario','new-variant-for-product':'inventario','edit-variant':'inventario','view-order':'pedidos','edit-order':'pedidos','open-report':'reportes'};
+  if(needs[a]&&!can(needs[a])){toast('Tu rol no tiene permiso para realizar esta acción.');return;}
+  switch(a){
+    case 'close-modal':return modalClose();
+    case 'logout':return logout();
+    case 'refresh':return reloadAndRender('Datos actualizados.').catch(e=>toast(e.message));
+    case 'new-profile':return openProfileForm();
+    case 'edit-profile':return openProfileForm(id);
+    case 'toggle-profile':return toggleState('profile',id);
+    case 'view-client':return clientDetail(id);
+    case 'edit-client':return openClientForm(id);
+    case 'toggle-client':return toggleState('client',id);
+    case 'new-product':return openProductForm();
+    case 'edit-product':return openProductForm(id);
+    case 'toggle-product':return toggleState('product',id);
+    case 'product-variants':return openProductVariants(id);
+    case 'new-category':return openCategoryForm();
+    case 'edit-category':return openCategoryForm(id);
+    case 'toggle-category':return toggleState('category',id);
+    case 'new-variant-for-product':return openVariantForm(null,id);
+    case 'edit-variant':return openVariantForm(id);
+    case 'view-order':return orderDetail(id);
+    case 'edit-order':return orderEdit(id);
+    case 'export':return exportData(el.dataset.kind);
+    case 'open-report':return openReport(id);
+    case 'backup':return backup();
+  }
+}
