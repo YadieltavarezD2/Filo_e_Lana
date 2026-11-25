@@ -21,94 +21,138 @@
     <!-- Estilos principales -->
     <link rel="stylesheet" href="../../css/tienda.css">
 </head>
-
 <body>
 
-    <!-- HEADER GLOBAL -->
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
     <div id="header-container"></div>
 
 
-    <!-- CONTENIDO PRINCIPAL DEL CATÁLOGO -->
-    <main id="main-content"></main>
+    <!-- =====================================
+         CONTENIDO PRINCIPAL
+    ====================================== -->
+
+    <main id="main-content">
 
 
-    <!-- MODAL DE FINALIZACIÓN DE COMPRA -->
-    <div id="checkout-modal"
-         class="modal-backdrop"
-         style="display:none;">
+       
+<!-- CATÁLOGO -->
+<section class="catalog-section" id="catalogo">
+    <div class="container">
+
+        <div class="section-head">
+            <div>
+                <span class="kicker">NUESTRA SELECCIÓN</span>
+                <h2>Materiales y fibras disponibles</h2>
+                <p>
+                    Explora nuestras categorías y encuentra los materiales
+                    ideales para tus proyectos.
+                </p>
+            </div>
+        </div>
+<div class="filters-bar">
+
+    <!-- Búsqueda -->
+    <div class="filter-search">
+        <input
+            type="search"
+            id="catalog-search"
+            class="search-input"
+            placeholder="Buscar productos..."
+            aria-label="Buscar productos"
+        >
+    </div>
+
+    <!-- Categoría -->
+    <select id="filter-category" class="filter-select">
+        <option value="">Todas las categorías</option>
+    </select>
+
+    <!-- Precio mínimo -->
+    <input
+        type="number"
+        id="filter-price-min"
+        class="filter-input"
+        placeholder="Precio mínimo"
+        min="0"
+    >
+
+    <!-- Precio máximo -->
+    <input
+        type="number"
+        id="filter-price-max"
+        class="filter-input"
+        placeholder="Precio máximo"
+        min="0"
+    >
+
+    <!-- Limpiar -->
+    <button id="btn-clear-filters" type="button">
+        Limpiar filtros
+    </button>
+
+</div>
+
+        <div class="catalog-results">
+            <span id="catalog-results-count">Explora nuestro catálogo</span>
+        </div>
+
+        <div id="products-container" class="products-grid"></div>
+
+        <div id="products-empty" hidden>
+            <p>No se encontraron materiales con estos filtros.</p>
+        </div>
+
+    </div>
+</section>
+
+
+
+    <!-- =====================================
+         CHECKOUT
+    ====================================== -->
+
+    <div
+        id="checkout-modal"
+        class="modal-backdrop"
+        style="display: none;"
+    >
+
+        <div class="modal-content" id="checkout-content">
+
+            <!-- Aquí irá el formulario de compra -->
+
+        </div>
+
     </div>
 
 
-    <!-- CESTA DESPLEGABLE -->
-    <div id="cart-drawer-backdrop"
-         class="cart-drawer-backdrop">
-    </div>
+    <!-- =====================================
+         CESTA DE COMPRA
+    ====================================== -->
 
-    <aside id="cart-drawer" class="cart-drawer">
-
-        <div class="drawer-head">
-
-            <h3 style="font-size:18px;">
-                Tu Cesta de Compra
-            </h3>
-
-            <button
-                class="close-btn"
-                id="close-cart-drawer"
-                style="position:static;">
-                &times;
-            </button>
-
-        </div>
-
-        <div id="cart-drawer-items" class="drawer-body">
-        </div>
-
-        <div class="drawer-foot">
-
-            <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
-
-                <span>Subtotal:</span>
-
-                <strong id="cart-drawer-subtotal"
-                        class="price tabular-nums">
-                    RD$0.00
-                </strong>
-
-            </div>
-
-            <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:14px; background:#fff; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
-
-                Retiro en tienda o envío a domicilio.
-
-            </div>
-
-            <button id="btn-checkout-drawer" class="btn-primary">
-                Tramitar Pedido
-            </button>
-
-        </div>
-
-    </aside>
+    <div
+        id="cart-drawer-backdrop"
+        class="cart-drawer-backdrop"
+    ></div>
 
 
-    <!-- NOTIFICACIONES -->
-    <div id="toast-container"></div>
 
 
-    <!-- FOOTER GLOBAL -->
-    <div id="footer-container"></div>
 
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
 
-    <!-- JAVASCRIPT -->
-    <script src="../../js/data.js"></script>
+    <footer class="site-footer">
+   <div id="footer-container"></div>
+</footer>
+<script src="../../js/components/header.js"></script>
+<script src="../../js/components/footer.js"></script>
+<script type="module" src="../../js/components/carrito-sidebar.js"></script>
 
-    <!-- COMPONENTES REUTILIZABLES -->
-    <script src="../../js/components/header.js"></script>
-     <script src="../../js/components/carrito-sidebar.js"></script>
-  
-    <script type="module" src="../../js/app.js"></script>
-    <script src="../../js/components/footer.js"></script>
-
+<script type="module" src="../../js/pages/tienda/catalogo.js"></script>
 </body>
 </html>

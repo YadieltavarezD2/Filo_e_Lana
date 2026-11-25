@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Filo e Lana</title>
+    <title>Mi carrito | Filo e Lana</title>
 
     <link rel="stylesheet" href="../../css/tienda.css">
 </head>
@@ -14,15 +14,79 @@
     <!-- Header -->
     <div id="header-container"></div>
 
-    <!-- Contenido principal -->
-    <main id="main-content"></main>
+    <!-- Contenido principal del carrito -->
+    <main id="main-content">
+
+        <section class="cart-page">
+
+            <div class="cart-page-header">
+                <h1>Mi carrito</h1>
+                <p>Revisa los productos que has agregado a tu cesta.</p>
+            </div>
+
+            <div class="cart-page-layout">
+
+                <!-- Lista de productos -->
+                <section class="cart-page-products">
+
+                    <div class="cart-page-products-header">
+                        <h2>Mis productos</h2>
+                        <span id="cart-page-count">0 productos</span>
+                    </div>
+
+                    <div id="cart-page-items">
+                        <p>Cargando tu carrito...</p>
+                    </div>
+
+                </section>
+
+                <!-- Resumen del pedido -->
+                <aside class="cart-page-summary">
+
+                    <h2>Resumen del pedido</h2>
+
+                    <div class="cart-page-summary-row">
+                        <span>Subtotal</span>
+                        <strong id="cart-page-subtotal">RD$ 0.00</strong>
+                    </div>
+
+                    <div class="cart-page-shipping">
+                        Retiro gratuito en Piantini o envío express nacional (+RD$ 250.00).
+                    </div>
+
+                    <div class="cart-page-summary-total">
+                        <span>Total</span>
+                        <strong id="cart-page-total">RD$ 0.00</strong>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="btn-checkout-page"
+                        class="btn-primary"
+                        disabled>
+                        Tramitar pedido
+                    </button>
+
+                    <a href="./catalogo.html" class="cart-page-continue">
+                        Seguir comprando
+                    </a>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+    </main>
 
     <!-- Footer -->
     <div id="footer-container"></div>
 
     <!-- Componentes -->
-    <script src="../../js/components/header.js"></script>
+     <script src="../../js/components/header.js"></script>
     <script src="../../js/components/footer.js"></script>
-
+    <script type="module" src="../../js/components/carrito-sidebar.js"></script>
+    <script type="module" src="../../js/pages/tienda/carrito.js"></script>
 </body>
 </html>
+
