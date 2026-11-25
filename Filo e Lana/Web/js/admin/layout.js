@@ -13,8 +13,8 @@ function mountAdminLayout(){
           </button>
           <div class="brand-sub">FILOCONNECT · ADMINISTRACIÓN</div>
         </div>
-        <div class="side-label">General</div>
-        <nav class="nav" id="navGeneral">
+        <div class="side-label" data-nav-label="navGeneral" style="display:none">General</div>
+        <nav class="nav" id="navGeneral" style="display:none">
           <button data-page="dashboard"><span class="ico">⌂</span>Resumen general</button>
           <button data-page="productos"><span class="ico">▦</span>Productos</button>
           <button data-page="categorias"><span class="ico">▤</span>Categorías</button>
@@ -23,16 +23,17 @@ function mountAdminLayout(){
           <button data-page="pedidos"><span class="ico">▣</span>Pedidos</button>
           <button data-page="reportes"><span class="ico">▥</span>Reportes</button>
         </nav>
-        <div class="side-label">Administración</div>
-        <nav class="nav" id="navAdmin">
+        <div class="side-label" data-nav-label="navAdmin" style="display:none">Administración</div>
+        <nav class="nav" id="navAdmin" style="display:none">
           <button data-page="usuarios"><span class="ico">♙</span>Usuarios</button>
+          <button data-page="perfiles"><span class="ico">♔</span>Perfiles</button>
           <button data-page="roles"><span class="ico">♧</span>Roles y permisos</button>
           <button data-page="configuracion"><span class="ico">⚙</span>Configuración del panel</button>
         </nav>
         <div class="sidebar-bottom">
           <div class="profile-mini">
-            <div class="avatar" id="sideAvatar">AM</div>
-            <div><strong id="sideName">Andrea Martínez</strong><small id="sideRole">Administradora</small></div>
+            <div class="avatar" id="sideAvatar">FL</div>
+            <div><strong id="sideName">—</strong><small id="sideRole">—</small></div>
           </div>
         </div>
       </aside>
@@ -46,13 +47,9 @@ function mountAdminLayout(){
             <div class="crumb">FiloConnect <span style="padding:0 6px;color:#aab7c2">/</span> <b id="crumb">Resumen general</b></div>
           </div>
           <div class="top-actions">
-            <label class="role-sim"><span>Simular rol</span>
-              <select id="roleSimulator" title="Vista de demostración por rol">
-                <option value="1">Administrador</option><option value="2">Inventario</option><option value="3">Ventas</option>
-              </select>
-            </label>
-            <div class="top-user"><div class="avatar" id="topAvatar">AM</div>
-              <div class="user-text"><strong id="topName">Andrea Martínez</strong><small id="topRole">Administradora</small></div>
+            <button class="btn btn-light btn-sm" data-action="logout" type="button">Cerrar sesión</button>
+            <div class="top-user"><div class="avatar" id="topAvatar">FL</div>
+              <div class="user-text"><strong id="topName">—</strong><small id="topRole">—</small></div>
             </div>
           </div>
         </header>

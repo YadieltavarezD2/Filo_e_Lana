@@ -22,6 +22,22 @@ export class ProductoService {
         return data.map(producto => new Producto(producto));
     }
 
+    // Obtener productos y variantes de cualquier estado para su administración.
+    static async obtenerProductosAdmin() {
+        const { data, error } = await supabase
+            .from('productos')
+            .select(`
+                *,
+                categorias(*),
+                variantes_producto(*)
+            `)
+            .order('nombre');
+
+        if (error) throw error;
+
+        return data.map(producto => new Producto(producto));
+    }
+
     // Obtener un producto activo por su ID.
     static async obtenerProducto(id) {
         const { data, error } = await supabase
@@ -42,17 +58,81 @@ export class ProductoService {
     }
 
     // Crear producto.
-    static async crearProducto(producto) {
-        const { data, error } = await supabase
-            .from('productos')
-            .insert(producto)
-            .select()
-            .single();
 
-        if (error) throw error;
+static async crearProducto(producto) {
+    // DIAGNÓSTICO TEMPORAL: comprobar sesión y permisos
+    const { data: { user }, error: authError } =
+        await supabase.auth.getUser();
 
-        return new Producto(data);
-    }
+    const { data: esAdmin, error: adminError } =
+        await supabase.rpc('tiene_rol', {
+            nombre_rol: 'Administrador'
+        });
+
+    const { data: esInventario, error: inventarioError } =
+        await supabase.rpc('tiene_rol', {
+            nombre_rol: 'Inventario'
+        });
+
+    console.log('USUARIO AUTENTICADO:', user);
+    console.log('ERROR DE AUTENTICACIÓN:', authError);
+    console.log('ES ADMINISTRADOR:', esAdmin);
+    console.log('ERROR ADMIN:', adminError);
+    console.log('ES INVENTARIO:', esInventario);
+    console.log('ERROR INVENTARIO:', inventarioError);
+
+    // CREAR PRODUCTO
+    const { data, error } = await supabase
+        .from('productos')
+        .insert(producto)
+        .select()
+        .single();
+
+    if (error) throw error;
+
+    return new Producto(data);
+}
+
+
+    // Crear producto y variante inicial en una sola operación.
+    
+// Crear producto y su variante inicial.
+static async crearProductoConVariante(producto, variante) {
+    // 1. Crear el producto.
+    const { data: nuevoProducto, error: errorProducto } = await supabase
+        .from('productos')
+        .insert(producto)
+        .select()
+        .single();
+
+    if (errorProducto) throw errorProducto;
+
+    // 2. Crear la variante relacionada con el producto.
+    const { error: errorVariante } = await supabase
+        .from('variantes_producto')
+        .insert({
+            ...variante,
+            producto_id: nuevoProducto.id
+        });
+
+    if (errorVariante) throw errorVariante;
+
+    // 3. Obtener el producto con su categoría y sus variantes.
+    const { data, error } = await supabase
+        .from('productos')
+        .select(`
+            *,
+            categorias(*),
+            variantes_producto(*)
+        `)
+        .eq('id', nuevoProducto.id)
+        .single();
+
+    if (error) throw error;
+
+    return new Producto(data);
+}
+
 
     // Actualizar producto.
     static async actualizarProducto(id, producto) {
