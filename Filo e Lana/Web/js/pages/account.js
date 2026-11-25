@@ -1,12 +1,19 @@
+
 import { AuthService } from '../services/auth-service.js';
 import { UsuarioService } from '../services/usuario-service.js';
+import { CarritoService } from '../services/carrito-service.js';
+import { PedidoService } from '../services/pedido-service.js';
+import { DetallePedidoService } from '../services/detalle-pedido-service.js';
 
-const CART_KEY = 'filo_web_cart_dop';
-const ORDERS_KEY = 'filo_web_orders_dop';
 const accountLayout = document.querySelector('.account-layout');
+
 let currentUser = null;
-let notificationTimer = null;
 let currentUsuario = null;
+let notificationTimer = null;
+
+// ============================================
+// UTILIDADES
+// ============================================
 
 function escapeHtml(value = '') {
     return String(value).replace(/[&<>"']/g, (character) => ({
@@ -18,8 +25,26 @@ function escapeHtml(value = '') {
     })[character]);
 }
 
+function formatearMoneda(valor) {
+    return new Intl.NumberFormat('es-DO', {
+        style: 'currency',
+        currency: 'DOP'
+    }).format(Number(valor) || 0);
+}
+
+function formatearFecha(fecha) {
+    if (!fecha) return 'Fecha no disponible';
+
+    return new Date(fecha).toLocaleDateString('es-DO', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
 function showMessage(message, type = 'success') {
     let notification = document.getElementById('account-notification');
+
     if (!notification) {
         notification = document.createElement('div');
         notification.id = 'account-notification';
@@ -31,59 +56,37 @@ function showMessage(message, type = 'success') {
     notification.textContent = message;
     notification.dataset.type = type;
     notification.classList.add('visible');
+
     clearTimeout(notificationTimer);
-    notificationTimer = setTimeout(() => notification.classList.remove('visible'), 4000);
+
+    notificationTimer = setTimeout(() => {
+        notification.classList.remove('visible');
+    }, 4000);
 }
 
-function readStoredArray(key) {
-    const raw = localStorage.getItem(key);
-    if (!raw) return [];
-
-    const value = JSON.parse(raw);
-    if (!Array.isArray(value)) {
-        throw new Error('Los datos guardados en este navegador no tienen un formato válido.');
-    }
-    return value;
-}
-
-function saveStoredArray(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
-}
+// ============================================
+// NAVEGACIÓN
+// ============================================
 
 function showSection(id, button) {
     document.querySelectorAll('.account-section').forEach((section) => {
         section.style.display = section.id === id ? 'block' : 'none';
     });
+
     document.querySelectorAll('.menu-item[data-section]').forEach((item) => {
         item.classList.toggle('active', item === button);
     });
-    
 }
+
 document.querySelectorAll('.menu-item[data-section]').forEach((button) => {
     button.addEventListener('click', () => {
-        const sectionId = button.dataset.section;
-
-        showSection(sectionId, button);
+        showSection(button.dataset.section, button);
     });
 });
 
-function configurarNavegacion() {
-    const menu = document.querySelector('.account-menu');
-
-    if (!menu) return;
-
-    menu.addEventListener('click', (event) => {
-        // Detectar el botón aunque se haga clic en su icono o texto.
-        const button = event.target.closest('.menu-item[data-section]');
-
-        if (!button) return;
-
-        const sectionId = button.dataset.section;
-
-        showSection(sectionId, button);
-    });
-}
-
+// ============================================
+// PERFIL DEL USUARIO
+// ============================================
 
 function populateProfile(usuario) {
     document.getElementById('account-name').textContent =
@@ -98,6 +101,9 @@ function populateProfile(usuario) {
     document.getElementById('telefono').value = usuario.telefono || '';
 }
 
+// ============================================
+// DIRECCIONES
+// ============================================
 
 function renderAddresses() {
     const list = document.getElementById('listaDirecciones');
@@ -150,85 +156,10 @@ function renderAddresses() {
     `;
 }
 
-
 function closeAddressForm() {
     document.getElementById('formDireccion').reset();
 
     document.getElementById('formularioDireccion').style.display = 'none';
-}
-
-
-
-
-function renderCart() {
-    const cart = readStoredArray(CART_KEY);
-    const list = document.getElementById('listaCarrito');
-    const summary = document.getElementById('resumenCarrito');
-
-    if (cart.length === 0) {
-        list.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-shopping-cart"></i>
-                <h3>Tu carrito está vacío</h3>
-                <p>Explora nuestra tienda y encuentra tus productos favoritos.</p>
-                <a href="Index.html" class="btn-primary">Ir a la tienda</a>
-            </div>`;
-        summary.style.display = 'none';
-        return;
-    }
-
-    list.innerHTML = cart.map((item, index) => `
-        <article class="cart-product">
-            <div class="cart-product-info">
-                <h3><a href="producto.html?id=${encodeURIComponent(item.productId)}">${escapeHtml(item.productName)}</a></h3>
-                <p>${escapeHtml(item.variantColorName || '')} · RD$ ${Number(item.unitPrice).toFixed(2)} c/u</p>
-                <div class="cart-quantity">
-                    <button type="button" data-cart-delta="-1" data-cart-index="${index}" aria-label="Quitar una unidad">−</button>
-                    <span>${Number(item.quantity)}</span>
-                    <button type="button" data-cart-delta="1" data-cart-index="${index}" aria-label="Agregar una unidad">+</button>
-                </div>
-            </div>
-            <div class="cart-product-total">
-                <strong>RD$ ${(Number(item.unitPrice) * Number(item.quantity)).toFixed(2)}</strong>
-                <button type="button" class="btn-delete" data-remove-cart-item="${index}">Eliminar</button>
-            </div>
-        </article>`).join('');
-
-    const subtotal = cart.reduce((total, item) => total + Number(item.unitPrice) * Number(item.quantity), 0);
-    document.getElementById('subtotalCarrito').textContent = `RD$ ${subtotal.toFixed(2)}`;
-    document.getElementById('totalCarrito').textContent = `RD$ ${subtotal.toFixed(2)}`;
-    summary.style.display = 'block';
-}
-
-function renderOrders() {
-    const orders = readStoredArray(ORDERS_KEY)
-        .filter((order) => order.customerId === currentUser.id);
-    const list = document.getElementById('listaPedidos');
-
-    if (orders.length === 0) {
-        list.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-box-open"></i>
-                <h3>Aún no tienes pedidos</h3>
-                <p>Cuando realices una compra, podrás consultar aquí su información.</p>
-            </div>`;
-        return;
-    }
-
-    list.innerHTML = orders.map((order) => `
-        <article class="account-order">
-            <div class="account-order-heading">
-                <div>
-                    <h3>Pedido ${escapeHtml(order.id)}</h3>
-                    <p>${escapeHtml(new Date(order.createdAt).toLocaleDateString('es-DO'))}</p>
-                </div>
-                <span class="address-tag">${escapeHtml(order.status || 'Pendiente')}</span>
-            </div>
-            <ul>${(order.items || []).map((item) => `
-                <li>${escapeHtml(item.productName)} · ${Number(item.quantity)} × RD$ ${Number(item.unitPrice).toFixed(2)}</li>
-            `).join('')}</ul>
-            <p class="account-order-total"><strong>Total: RD$ ${Number(order.total).toFixed(2)}</strong></p>
-        </article>`).join('');
 }
 
 function openAddressForm() {
@@ -251,39 +182,292 @@ function openAddressForm() {
         .scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// ============================================
+// CARRITO DE COMPRAS - SUPABASE
+// ============================================
+
+function renderCart(carrito) {
+    const list = document.getElementById('listaCarrito');
+    const summary = document.getElementById('resumenCarrito');
+
+    const items = carrito?.items || [];
+
+    if (items.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Tu carrito está vacío</h3>
+                <p>Explora nuestra tienda y encuentra tus productos favoritos.</p>
+                <a href="Index.html" class="btn-primary">Ir a la tienda</a>
+            </div>
+        `;
+
+        summary.style.display = 'none';
+        return;
+    }
+
+    list.innerHTML = items.map((item) => {
+        const variante = item.variante;
+        const producto = variante?.producto;
+
+        const nombreProducto = producto?.nombre || 'Producto';
+        const precio = Number(variante?.precio || 0);
+        const cantidad = Number(item.cantidad || 0);
+        const stock = Number(variante?.stock || 0);
+
+        const caracteristicas = [
+            variante?.color,
+            variante?.tamano,
+            variante?.presentacion
+        ].filter(Boolean).join(' · ');
+
+        return `
+            <article class="cart-product">
+                <div class="cart-product-info">
+                    <h3>${escapeHtml(nombreProducto)}</h3>
+
+                    <p>
+                        ${escapeHtml(caracteristicas || 'Variante estándar')}
+                        · ${formatearMoneda(precio)} c/u
+                    </p>
+
+                    <div class="cart-quantity">
+                        <button
+                            type="button"
+                            data-cart-delta="-1"
+                            data-cart-item-id="${escapeHtml(item.id)}"
+                            aria-label="Quitar una unidad">
+                            −
+                        </button>
+
+                        <span>${cantidad}</span>
+
+                        <button
+                            type="button"
+                            data-cart-delta="1"
+                            data-cart-item-id="${escapeHtml(item.id)}"
+                            aria-label="Agregar una unidad"
+                            ${cantidad >= stock ? 'disabled' : ''}>
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cart-product-total">
+                    <strong>${formatearMoneda(precio * cantidad)}</strong>
+
+                    <button
+                        type="button"
+                        class="btn-delete"
+                        data-remove-cart-item="${escapeHtml(item.id)}">
+                        Eliminar
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join('');
+
+    const subtotal = CarritoService.calcularTotal(carrito);
+
+    document.getElementById('subtotalCarrito').textContent =
+        formatearMoneda(subtotal);
+
+    document.getElementById('totalCarrito').textContent =
+        formatearMoneda(subtotal);
+
+    summary.style.display = 'block';
+}
+
+async function cargarCarrito() {
+    try {
+        const carrito = await CarritoService.obtenerCarritoActivo(currentUser.id);
+
+        renderCart(carrito);
+
+        return carrito;
+    } catch (error) {
+        console.error('Error al cargar el carrito:', error);
+
+        document.getElementById('listaCarrito').innerHTML = `
+            <div class="empty-state">
+                <h3>No se pudo cargar tu carrito</h3>
+                <p>Inténtalo nuevamente.</p>
+            </div>
+        `;
+
+        document.getElementById('resumenCarrito').style.display = 'none';
+
+        throw error;
+    }
+}
+
+// ============================================
+// HISTORIAL DE PEDIDOS - SUPABASE
+// ============================================
+
+function obtenerNombreEstado(estado) {
+    const estados = {
+        PENDIENTE: 'Pendiente',
+        CONFIRMADO: 'Confirmado',
+        EN_PREPARACION: 'En preparación',
+        LISTO_PARA_RETIRAR: 'Listo para retirar',
+        ENVIADO: 'Enviado',
+        ENTREGADO: 'Entregado',
+        CANCELADO: 'Cancelado'
+    };
+
+    return estados[estado] || estado || 'Pendiente';
+}
+
+function renderOrders(pedidos) {
+    const list = document.getElementById('listaPedidos');
+
+    if (!pedidos || pedidos.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>Aún no tienes pedidos</h3>
+                <p>Cuando realices una compra, podrás consultar aquí su información.</p>
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = pedidos.map((pedido) => {
+        const detalles = pedido.detalles || [];
+
+        return `
+            <article class="account-order">
+                <div class="account-order-heading">
+                    <div>
+                        <h3>
+                            Pedido ${escapeHtml(
+                                pedido.codigoPedido || pedido.id
+                            )}
+                        </h3>
+
+                        <p>${escapeHtml(formatearFecha(pedido.fechaPedido))}</p>
+                    </div>
+
+                    <span class="address-tag">
+                        ${escapeHtml(obtenerNombreEstado(pedido.estado))}
+                    </span>
+                </div>
+
+                <ul>
+                    ${
+                        detalles.length > 0
+                            ? detalles.map((detalle) => `
+                                <li>
+                                    ${escapeHtml(detalle.nombreProducto)}
+                                    ${detalle.color ? ` · ${escapeHtml(detalle.color)}` : ''}
+                                    · ${Number(detalle.cantidad)} ×
+                                    ${formatearMoneda(detalle.precioUnitario)}
+                                </li>
+                            `).join('')
+                            : '<li>No hay detalles disponibles para este pedido.</li>'
+                    }
+                </ul>
+
+                <p class="account-order-total">
+                    <strong>Total: ${formatearMoneda(pedido.total)}</strong>
+                </p>
+            </article>
+        `;
+    }).join('');
+}
+
+async function cargarPedidos() {
+    try {
+        // Obtener únicamente los pedidos del usuario autenticado.
+        const pedidos = await PedidoService.obtenerMisPedidos();
+
+        // Obtener los detalles de cada pedido.
+        const pedidosConDetalles = await Promise.all(
+            pedidos.map(async (pedido) => {
+                try {
+                    const detalles = await DetallePedidoService.obtenerDetalles(
+                        pedido.id
+                    );
+
+                    return {
+                        ...pedido,
+                        detalles
+                    };
+                } catch (error) {
+                    console.error(
+                        `No se pudieron cargar los detalles del pedido ${pedido.id}:`,
+                        error
+                    );
+
+                    return {
+                        ...pedido,
+                        detalles: []
+                    };
+                }
+            })
+        );
+
+        renderOrders(pedidosConDetalles);
+
+        return pedidosConDetalles;
+    } catch (error) {
+        console.error('Error al cargar los pedidos:', error);
+
+        document.getElementById('listaPedidos').innerHTML = `
+            <div class="empty-state">
+                <h3>No se pudo cargar tu historial</h3>
+                <p>Inténtalo nuevamente.</p>
+            </div>
+        `;
+
+        throw error;
+    }
+}
+
+// ============================================
+// INICIALIZAR MI CUENTA
+// ============================================
 
 async function initializeAccount() {
     try {
-        // 1. Comprobar si existe una sesión
+        // 1. Comprobar si existe una sesión.
         currentUser = await AuthService.obtenerUsuarioActual();
 
         if (!currentUser) {
-            const returnTo = `${window.location.pathname}${window.location.search}`;
-            window.location.replace(`Login.html?returnTo=${encodeURIComponent(returnTo)}`);
+            const returnTo =
+                `${window.location.pathname}${window.location.search}`;
+
+            window.location.replace(
+                `Login.html?returnTo=${encodeURIComponent(returnTo)}`
+            );
+
             return;
         }
 
-        // 2. Obtener los datos del usuario desde public.usuarios
+        // 2. Obtener los datos del usuario desde public.usuarios.
         currentUsuario = await UsuarioService.obtenerMiUsuario();
 
         if (!currentUsuario) {
             throw new Error('No se encontraron tus datos de usuario.');
         }
 
-        // 3. Mostrar la página de cuenta
+        // 3. Mostrar la página de cuenta.
         accountLayout.hidden = false;
 
-        // 4. Mostrar los datos personales
+        // 4. Mostrar los datos personales.
         populateProfile(currentUsuario);
 
-        // 5. Mostrar la dirección principal
+        // 5. Mostrar la dirección principal.
         renderAddresses();
 
-        // 6. Cargar carrito e historial de pedidos
-        renderCart();
-        renderOrders();
+        // 6. Cargar carrito e historial desde Supabase.
+        await Promise.allSettled([
+            cargarCarrito(),
+            cargarPedidos()
+        ]);
 
-        // 7. Mostrar la sección personal inicialmente
+        // 7. Mostrar inicialmente la sección personal.
         showSection(
             'personal',
             document.querySelector('[data-section="personal"]')
@@ -303,86 +487,125 @@ async function initializeAccount() {
     }
 }
 
+// ============================================
+// ACTUALIZAR INFORMACIÓN PERSONAL
+// ============================================
 
-document.getElementById('formPersonal').addEventListener('submit', async (event) => {
-    event.preventDefault();
+document.getElementById('formPersonal').addEventListener(
+    'submit',
+    async (event) => {
+        event.preventDefault();
 
-    const datos = {
-        nombre: document.getElementById('nombre').value.trim(),
-        apellido: document.getElementById('apellido').value.trim(),
-        telefono: document.getElementById('telefono').value.trim()
-    };
+        const datos = {
+            nombre: document.getElementById('nombre').value.trim(),
+            apellido: document.getElementById('apellido').value.trim(),
+            telefono: document.getElementById('telefono').value.trim()
+        };
 
-    try {
-        currentUsuario = await UsuarioService.actualizarMisDatos(datos);
+        try {
+            currentUsuario = await UsuarioService.actualizarMisDatos(datos);
 
-        populateProfile(currentUsuario);
+            populateProfile(currentUsuario);
 
-        showMessage('Información personal actualizada correctamente.');
+            showMessage('Información personal actualizada correctamente.');
 
-    } catch (error) {
-        console.error('Error al actualizar información personal:', error);
+        } catch (error) {
+            console.error('Error al actualizar información personal:', error);
 
-        showMessage(
-            error.message || 'No se pudieron guardar tus datos.',
-            'error'
-        );
+            showMessage(
+                error.message || 'No se pudieron guardar tus datos.',
+                'error'
+            );
+        }
     }
-});
+);
 
+// ============================================
+// CAMBIAR CONTRASEÑA
+// ============================================
 
-document.getElementById('formSeguridad').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const currentPassword = document.getElementById('contrasenaActual').value;
-    const newPassword = document.getElementById('nuevaContrasena').value;
-    const confirmation = document.getElementById('repetirContrasena').value;
+document.getElementById('formSeguridad').addEventListener(
+    'submit',
+    async (event) => {
+        event.preventDefault();
 
-    if (newPassword.length < 8) {
-        showMessage('La nueva contraseña debe tener al menos 8 caracteres.', 'error');
-        return;
+        const currentPassword =
+            document.getElementById('contrasenaActual').value;
+
+        const newPassword =
+            document.getElementById('nuevaContrasena').value;
+
+        const confirmation =
+            document.getElementById('repetirContrasena').value;
+
+        if (newPassword.length < 8) {
+            showMessage(
+                'La nueva contraseña debe tener al menos 8 caracteres.',
+                'error'
+            );
+            return;
+        }
+
+        if (newPassword !== confirmation) {
+            showMessage('Las nuevas contraseñas no coinciden.', 'error');
+            return;
+        }
+
+        if (currentPassword === newPassword) {
+            showMessage(
+                'La nueva contraseña debe ser diferente a la actual.',
+                'error'
+            );
+            return;
+        }
+
+        try {
+            const supabase = await AuthService.obtenerCliente();
+
+            const { error: verifyError } =
+                await supabase.auth.signInWithPassword({
+                    email: currentUser.email,
+                    password: currentPassword
+                });
+
+            if (verifyError) {
+                throw new Error('La contraseña actual no es correcta.');
+            }
+
+            await AuthService.actualizarPassword(newPassword);
+
+            document.getElementById('formSeguridad').reset();
+
+            showMessage('Contraseña actualizada correctamente.');
+
+        } catch (error) {
+            showMessage(
+                error.message || 'No se pudo actualizar la contraseña.',
+                'error'
+            );
+        }
     }
-    if (newPassword !== confirmation) {
-        showMessage('Las nuevas contraseñas no coinciden.', 'error');
-        return;
-    }
-    if (currentPassword === newPassword) {
-        showMessage('La nueva contraseña debe ser diferente a la actual.', 'error');
-        return;
-    }
+);
 
-    try {
-        const supabase = await AuthService.obtenerCliente();
-        const { error: verifyError } = await supabase.auth.signInWithPassword({
-            email: currentUser.email,
-            password: currentPassword
-        });
-        if (verifyError) throw new Error('La contraseña actual no es correcta.');
+// ============================================
+// DIRECCIONES
+// ============================================
 
-        await AuthService.actualizarPassword(newPassword);
-        document.getElementById('formSeguridad').reset();
-        showMessage('Contraseña actualizada correctamente.');
-    } catch (error) {
-        showMessage(error.message || 'No se pudo actualizar la contraseña.', 'error');
-    }
-});
-
-// Abrir formulario de dirección
+// Abrir formulario de dirección.
 document.getElementById('btnAgregarDireccion')
     .addEventListener('click', openAddressForm);
 
-
-// Cancelar formulario
-const btnCancelarDireccion = document.getElementById('cancelarDireccion');
+// Cancelar formulario.
+const btnCancelarDireccion =
+    document.getElementById('cancelarDireccion');
 
 if (btnCancelarDireccion) {
     btnCancelarDireccion.addEventListener('click', closeAddressForm);
 }
 
-
-// Guardar dirección
+// Guardar dirección.
 document.getElementById('formDireccion')
     .addEventListener('submit', async (event) => {
-
         event.preventDefault();
 
         const datos = {
@@ -395,7 +618,8 @@ document.getElementById('formDireccion')
         };
 
         try {
-            currentUsuario = await UsuarioService.actualizarMisDatos(datos);
+            currentUsuario =
+                await UsuarioService.actualizarMisDatos(datos);
 
             renderAddresses();
             closeAddressForm();
@@ -412,67 +636,130 @@ document.getElementById('formDireccion')
         }
     });
 
-
-// Editar dirección existente
+// Editar dirección existente.
 document.getElementById('listaDirecciones')
     .addEventListener('click', (event) => {
-
         if (event.target.closest('[data-edit-address]')) {
             openAddressForm();
         }
     });
 
-document.getElementById('listaCarrito').addEventListener('click', (event) => {
-    const deltaButton = event.target.closest('[data-cart-delta]');
-    const removeButton = event.target.closest('[data-remove-cart-item]');
-    if (!deltaButton && !removeButton) return;
+// ============================================
+// EVENTOS DEL CARRITO
+// ============================================
 
-    try {
-        const cart = readStoredArray(CART_KEY);
-        const index = Number((deltaButton || removeButton).dataset.cartIndex || (deltaButton || removeButton).dataset.removeCartItem);
-        if (!cart[index]) return;
+document.getElementById('listaCarrito')
+    .addEventListener('click', async (event) => {
+        const deltaButton = event.target.closest('[data-cart-delta]');
+        const removeButton = event.target.closest('[data-remove-cart-item]');
 
-        if (removeButton) {
-            cart.splice(index, 1);
-        } else {
-            cart[index].quantity += Number(deltaButton.dataset.cartDelta);
-            if (cart[index].quantity <= 0) cart.splice(index, 1);
-            else if (cart[index].quantity > cart[index].maxStock) {
-                cart[index].quantity = cart[index].maxStock;
-                showMessage('No puedes superar el inventario disponible.', 'error');
+        if (!deltaButton && !removeButton) return;
+
+        try {
+            const itemId = removeButton
+                ? removeButton.dataset.removeCartItem
+                : deltaButton.dataset.cartItemId;
+
+            if (removeButton) {
+                await CarritoService.eliminarProducto(
+                    currentUser.id,
+                    itemId
+                );
+
+                showMessage('Producto eliminado del carrito.');
+
+            } else {
+                // Obtener el carrito actualizado para encontrar el artículo.
+                const carrito =
+                    await CarritoService.obtenerCarritoActivo(currentUser.id);
+
+                const item = carrito?.items.find(
+                    (elemento) => String(elemento.id) === String(itemId)
+                );
+
+                if (!item) {
+                    throw new Error('No se encontró el producto en tu carrito.');
+                }
+
+                const nuevaCantidad =
+                    item.cantidad + Number(deltaButton.dataset.cartDelta);
+
+                if (nuevaCantidad <= 0) {
+                    await CarritoService.eliminarProducto(
+                        currentUser.id,
+                        itemId
+                    );
+                } else {
+                    await CarritoService.actualizarCantidad(
+                        currentUser.id,
+                        itemId,
+                        nuevaCantidad
+                    );
+                }
             }
+
+            await cargarCarrito();
+
+        } catch (error) {
+            console.error('Error al actualizar el carrito:', error);
+
+            showMessage(
+                error.message || 'No se pudo actualizar el carrito.',
+                'error'
+            );
         }
+    });
 
-        saveStoredArray(CART_KEY, cart);
-        renderCart();
-    } catch (error) {
-        showMessage(error.message || 'No se pudo actualizar el carrito.', 'error');
-    }
-});
+// ============================================
+// CONTINUAR AL PAGO
+// ============================================
 
-document.getElementById('irAlPago').addEventListener('click', () => {
-    try {
-        if (readStoredArray(CART_KEY).length === 0) {
-            showMessage('Tu carrito está vacío.', 'error');
-            return;
+document.getElementById('irAlPago')
+    .addEventListener('click', async () => {
+        try {
+            const carrito =
+                await CarritoService.obtenerCarritoActivo(currentUser.id);
+
+            if (!carrito || carrito.items.length === 0) {
+                showMessage('Tu carrito está vacío.', 'error');
+                return;
+            }
+
+            window.location.assign('catalogo.html?checkout=1');
+
+        } catch (error) {
+            console.error('Error al consultar el carrito:', error);
+
+            showMessage(
+                error.message || 'No se pudo consultar tu carrito.',
+                'error'
+            );
         }
-        window.location.assign('catalogo.html?checkout=1');
-    } catch (error) {
-        showMessage(error.message || 'No se pudo leer el carrito.', 'error');
-    }
-});
+    });
 
-document.getElementById('logout-button').addEventListener('click', async () => {
-    if (!window.confirm('¿Deseas cerrar sesión?')) return;
-    try {
-        await AuthService.cerrarSesion();
-        window.location.assign('Index.html');
-    } catch (error) {
-        showMessage(error.message || 'No se pudo cerrar la sesión.', 'error');
-    }
-});
+// ============================================
+// CERRAR SESIÓN
+// ============================================
+
+document.getElementById('logout-button')
+    .addEventListener('click', async () => {
+        if (!window.confirm('¿Deseas cerrar sesión?')) return;
+
+        try {
+            await AuthService.cerrarSesion();
+
+            window.location.assign('Index.html');
+
+        } catch (error) {
+            showMessage(
+                error.message || 'No se pudo cerrar la sesión.',
+                'error'
+            );
+        }
+    });
+
+// ============================================
+// INICIO
+// ============================================
 
 initializeAccount();
-
-
-

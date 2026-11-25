@@ -1,6 +1,9 @@
-
 import { ProductoService } from "../../services/producto-service.js";
+import { CarritoService } from "../../services/carrito-service.js";
+import { AuthService } from "../../services/auth-service.js";
 import "../../../css/detalle-producto.css";
+
+
 console.log("✅ DETALLE-PRODUCTO.JS SE ESTÁ EJECUTANDO");
 // Elemento principal donde se mostrará el producto.
 const mainContent = document.getElementById("main-content");
@@ -377,29 +380,75 @@ function registrarEventos() {
         });
 
     // Preparar el evento para la futura integración con el carrito.
-    document.getElementById("btn-agregar-cesta")
-        ?.addEventListener("click", () => {
+    // Agregar producto a la cesta.
+document.getElementById("btn-agregar-cesta")
+    ?.addEventListener("click", async (event) => {
 
-            if (!varianteSeleccionada || varianteSeleccionada.stock <= 0) {
-                mostrarMensaje("Esta variante no está disponible.", "error");
+        const boton = event.currentTarget;
+
+        if (!varianteSeleccionada || varianteSeleccionada.stock <= 0) {
+            mostrarMensaje(
+                "Esta variante no está disponible.",
+                "error"
+            );
+            return;
+        }
+
+        boton.disabled = true;
+        boton.textContent = "Agregando...";
+
+        try {
+
+            // 1. Obtener el usuario autenticado.
+            const usuario = await AuthService.obtenerUsuarioActual();
+
+            if (!usuario) {
+                mostrarMensaje(
+                    "Debes iniciar sesión para agregar productos a tu cesta.",
+                    "error"
+                );
                 return;
             }
 
+            // 2. Agregar la variante al carrito.
+            const carrito = await CarritoService.agregarProducto(
+                usuario.id,
+                varianteSeleccionada.id,
+                cantidadSeleccionada
+            );
+
+            // 3. Notificar que el carrito cambió.
             document.dispatchEvent(
-                new CustomEvent("producto:agregar-carrito", {
-                    detail: {
-                        producto: productoActual,
-                        variante: varianteSeleccionada,
-                        cantidad: cantidadSeleccionada
-                    }
+                new CustomEvent("carrito:actualizado", {
+                    detail: { carrito }
                 })
             );
 
             mostrarMensaje(
-                "La selección está preparada. La conexión con la cesta se realizará en el siguiente paso.",
-                "info"
+                "¡Producto agregado correctamente a tu cesta!",
+                "success"
             );
-        });
+
+            console.log("Carrito actualizado:", carrito);
+
+        } catch (error) {
+
+            console.error("Error al agregar a la cesta:", error);
+
+            mostrarMensaje(
+                error.message || "No pudimos agregar el producto a tu cesta.",
+                "error"
+            );
+
+        } finally {
+
+            boton.disabled = false;
+
+            boton.textContent = varianteSeleccionada?.stock > 0
+                ? "Agregar a la cesta"
+                : "Producto agotado";
+        }
+    });
 }
 
 /**
@@ -465,5 +514,35 @@ async function cargarDetalleProducto() {
     }
 }
 
+// Botón para regresar a la página anterior.
+/**
+ * Configura el botón para regresar.
+ */
+/**
+ * Configura el botón para regresar a la página anterior.
+ */
+function configurarBotonVolver() {
+
+    const btnVolver = document.getElementById("btn-volver");
+
+    if (!btnVolver) return;
+
+    btnVolver.addEventListener("click", () => {
+
+        // Si existe una página anterior en el historial.
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            // Si abrió directamente el producto.
+            window.location.href = "./catalogo.html";
+        }
+
+    });
+}
+
+configurarBotonVolver();
+
 // Iniciar página.
 cargarDetalleProducto();
+
+

@@ -29,3 +29,5 @@ export class DetallePedidoService {
         return new DetallePedido(data);
     }
 }
+
+

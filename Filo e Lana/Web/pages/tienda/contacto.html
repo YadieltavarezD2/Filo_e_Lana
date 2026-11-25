@@ -14,85 +14,7 @@
     <!-- Estilos del proyecto -->
     <link rel="stylesheet" href="../../css/tienda.css">
 
-    <style>
-        .contact-form-section {
-            padding: 60px 20px;
-        }
-
-        .contact-form-card {
-            max-width: 750px;
-            margin: 0 auto;
-            padding: 35px;
-            background: #fff;
-            border-radius: 14px;
-            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
-        }
-
-        .contact-form-card h2 {
-            text-align: center;
-            margin-bottom: 12px;
-        }
-
-        .contact-form-card > p {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .contact-field {
-            margin-bottom: 20px;
-        }
-
-        .contact-field label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .contact-field input,
-        .contact-field textarea {
-            width: 100%;
-            padding: 13px 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 15px;
-            box-sizing: border-box;
-        }
-
-        .contact-field input:focus,
-        .contact-field textarea:focus {
-            outline: none;
-            border-color: #98745c;
-        }
-
-        .contact-field textarea {
-            min-height: 150px;
-            resize: vertical;
-        }
-
-        .contact-submit {
-            width: 100%;
-            cursor: pointer;
-            border: none;
-        }
-
-        .contact-submit:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        #contact-feedback {
-            margin-top: 18px;
-            text-align: center;
-            font-weight: 600;
-        }
-
-        @media (max-width: 600px) {
-            .contact-form-card {
-                padding: 22px;
-            }
-        }
-    </style>
+    
 </head>
 
 <body>
@@ -252,127 +174,41 @@
         </section>
 
         <!-- LLAMADA A LA ACCIÓN -->
-        <section class="catalog-section">
-            <div class="container" style="text-align:center; padding:35px 20px;">
-                <h2>Descubre nuestros productos</h2>
+    <section class="catalog-section">
+    <div class="container catalog-content">
 
-                <p>
-                    Explora nuestro catálogo y encuentra lo que necesitas.
-                </p>
+        <span class="catalog-label">FILO E LANA</span>
 
-                <a href="catalogo.html" class="btn-primary">
-                    Ver catálogo
-                </a>
-            </div>
-        </section>
+        <h2>Descubre nuestros productos</h2>
+
+        <p>
+            Explora nuestro catálogo y encuentra los materiales
+            perfectos para dar vida a tus creaciones.
+        </p>
+
+        <a href="catalogo.html" class="btn-primary catalog-btn">
+            Ver catálogo
+            <i class="fas fa-arrow-right"></i>
+        </a>
+
+    </div>
+</section>
 
     </main>
 
     <!-- FOOTER -->
     <div id="footer-container"></div>
 
-    <!-- COMPONENTES DEL PROYECTO -->
-    <script src="../../js/components/header.js"></script>
-    <script src="../../js/components/footer.js"></script>
-
-    <!-- EMAILJS -->
+   <!-- EMAILJS -->
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
+  <script src="../../js/utils/mensaje.js"></script>
 
-            // =========================================
-            // CONFIGURACIÓN DE EMAILJS
-            // =========================================
-
-            const EMAILJS_PUBLIC_KEY = "_7_deb1zkj7yU8nXp";
-            const EMAILJS_SERVICE_ID = "service_i0dd7eu";
-            const EMAILJS_TEMPLATE_ID = "template_kmt2j7m";
-
-            // =========================================
-            // ELEMENTOS DEL FORMULARIO
-            // =========================================
-
-            const form = document.getElementById("contact-form");
-            const feedback = document.getElementById("contact-feedback");
-            const submitButton = document.getElementById("contact-submit");
-
-            // Inicializar EmailJS
-            emailjs.init({
-                publicKey: EMAILJS_PUBLIC_KEY
-            });
-
-            // =========================================
-            // ENVIAR MENSAJE
-            // =========================================
-
-            form.addEventListener("submit", async function (event) {
-
-                event.preventDefault();
-
-                const nombre = document.getElementById("contact-name").value.trim();
-                const correo = document.getElementById("contact-email").value.trim();
-                const asunto = document.getElementById("contact-subject").value.trim();
-                const mensaje = document.getElementById("contact-message").value.trim();
-
-                if (!nombre || !correo || !asunto || !mensaje) {
-                    feedback.textContent = "Completa todos los campos.";
-                    feedback.style.color = "#c0392b";
-                    return;
-                }
-
-                const parametros = {
-                    nombre: nombre,
-                    correo: correo,
-                    asunto: asunto,
-                    mensaje: mensaje,
-                    time: new Date().toLocaleString("es-DO")
-                };
-
-                submitButton.disabled = true;
-                submitButton.textContent = "Enviando...";
-                feedback.textContent = "";
-
-                try {
-
-                    await emailjs.send(
-                        EMAILJS_SERVICE_ID,
-                        EMAILJS_TEMPLATE_ID,
-                        parametros
-                    );
-
-                    feedback.textContent =
-                        "¡Tu mensaje fue enviado correctamente! Gracias por contactarnos.";
-
-                    feedback.style.color = "#27834a";
-
-                    form.reset();
-
-                } catch (error) {
-
-                    console.error("Error al enviar el mensaje:", error);
-
-                    feedback.textContent =
-                        "No se pudo enviar el mensaje. Inténtalo nuevamente.";
-
-                    feedback.style.color = "#c0392b";
-
-                } finally {
-
-                    submitButton.disabled = false;
-                    submitButton.textContent = "Enviar mensaje";
-
-                }
-
-            });
-
-        });
-    </script>
 
 
     <!-- COMPONENTES REUTILIZABLES -->
     <script src="../../js/components/header.js"></script>
     <script src="../../js/components/footer.js"></script>
-     <script src="../../js/components/carrito-sidebar.js"></script>
+    <script type="module" src="../../js/components/carrito-sidebar.js"></script>
 </body>
 </html>

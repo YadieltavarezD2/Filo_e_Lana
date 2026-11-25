@@ -1,6 +1,7 @@
+
 /* =========================================================
    Filo e Lana - Header reutilizable
-   Autenticación y detección de perfiles
+   Autenticación, perfiles y contador de cesta
    ========================================================= */
 
 (() => {
@@ -14,7 +15,6 @@
         <header class="site-header">
             <div class="container header-inner">
 
-                <!-- Logo y nombre -->
                 <a class="brand-wrapper"
                    href="${projectRoot}index.html"
                    aria-label="Filo e Lana - Inicio">
@@ -29,9 +29,7 @@
                     </span>
                 </a>
 
-                <!-- Navegación central -->
                 <ul class="nav-links">
-
                     <li>
                         <a href="Index.html" class="nav-btn" data-view="inicio">
                             Inicio
@@ -55,10 +53,8 @@
                             Contacto
                         </a>
                     </li>
-
                 </ul>
 
-                <!-- Acciones a la derecha -->
                 <div class="header-actions">
 
                     <button
@@ -69,11 +65,13 @@
 
                         <span>CESTA</span>
 
-                        <span id="cart-count-badge"
-                              class="badge-count tabular-nums">0</span>
+                        <span
+                            id="cart-count-badge"
+                            class="badge-count tabular-nums">
+                            0
+                        </span>
                     </button>
 
-                    <!-- Usuario no autenticado -->
                     <div class="account-auth-links" data-guest-auth-links>
                         <a href="${projectRoot}pages/tienda/Login.html?mode=login"
                            class="nav-btn">
@@ -86,7 +84,6 @@
                         </a>
                     </div>
 
-                    <!-- Usuario autenticado sin perfil -->
                     <a href="${projectRoot}pages/tienda/Mi_Cuenta.html"
                        class="nav-btn"
                        data-account-link
@@ -94,7 +91,6 @@
                         Mi cuenta
                     </a>
 
-                    <!-- Usuario con perfil y rol autorizado -->
                     <a href="${projectRoot}pages/panel/index.html"
                        class="nav-btn"
                        data-panel-link
@@ -103,10 +99,16 @@
                     </a>
 
                 </div>
-
             </div>
         </header>
     `;
+
+    function mostrar(elemento, visible) {
+        if (!elemento) return;
+
+        elemento.hidden = !visible;
+        elemento.style.display = visible ? "" : "none";
+    }
 
     function initializeHeader() {
 
@@ -119,29 +121,63 @@
         container.innerHTML = headerHTML;
         container.dataset.headerLoaded = "true";
 
-        // Resaltar sección actual.
-        const currentView = new URLSearchParams(
-            window.location.search
-        ).get("view");
+        const guestLinks = container.querySelector("[data-guest-auth-links]");
+        const accountLink = container.querySelector("[data-account-link]");
+        const panelLink = container.querySelector("[data-panel-link]");
+        const cartCountBadge = container.querySelector("#cart-count-badge");
+
+        // Resaltar la página actual.
+        const rutaActual = window.location.pathname.toLowerCase();
 
         container.querySelectorAll(".nav-links a").forEach(link => {
-            if (link.dataset.view === currentView) {
+
+            const destino = link.getAttribute("href").toLowerCase();
+
+            if (rutaActual.endsWith("/" + destino.toLowerCase())) {
                 link.classList.add("active");
                 link.setAttribute("aria-current", "page");
             }
         });
 
-        const guestLinks = container.querySelector("[data-guest-auth-links]");
-        const accountLink = container.querySelector("[data-account-link]");
-        const panelLink = container.querySelector("[data-panel-link]");
+        // Actualizar el contador de productos de la cesta.
+        async function actualizarContadorCesta(carritoRecibido) {
 
-        // Controlar visibilidad de los enlaces.
-        function mostrar(elemento, visible) {
-            elemento.hidden = !visible;
-            elemento.style.display = visible ? "" : "none";
+            try {
+
+                const { AuthService } =
+                    await import("../services/auth-service.js");
+
+                const { CarritoService } =
+                    await import("../services/carrito-service.js");
+
+                const usuario = await AuthService.obtenerUsuarioActual();
+
+                if (!usuario) {
+                    cartCountBadge.textContent = "0";
+                    return;
+                }
+
+                const carrito = carritoRecibido !== undefined
+                    ? carritoRecibido
+                    : await CarritoService.obtenerCarritoActivo(usuario.id);
+
+                const cantidadTotal = carrito?.items?.reduce(
+                    (total, item) => total + Number(item.cantidad || 0),
+                    0
+                ) ?? 0;
+
+                cartCountBadge.textContent = cantidadTotal;
+
+            } catch (error) {
+
+                console.error(
+                    "Error al actualizar el contador de la cesta:",
+                    error
+                );
+            }
         }
 
-        // Actualizar navbar según sesión y perfil.
+        // Actualizar el encabezado según la sesión y el perfil.
         async function actualizarEstado() {
 
             try {
@@ -154,28 +190,24 @@
 
                 const user = await AuthService.obtenerUsuarioActual();
 
-                // No hay sesión.
                 if (!user) {
                     mostrar(guestLinks, true);
                     mostrar(accountLink, false);
                     mostrar(panelLink, false);
+                    cartCountBadge.textContent = "0";
                     return;
                 }
 
-                // Hay sesión: ocultar enlaces de invitados.
                 mostrar(guestLinks, false);
 
-                // Consultar perfil del usuario.
                 const perfil = await PerfilService.obtenerMiPerfil();
 
-                // Usuario autenticado sin perfil.
                 if (!perfil) {
                     mostrar(accountLink, true);
                     mostrar(panelLink, false);
                     return;
                 }
 
-                // Comprobar que el perfil y su rol estén activos.
                 const perfilActivo = perfil.estado === true;
                 const rolActivo = perfil.rolEstado === true;
 
@@ -190,11 +222,8 @@
                     rolActivo &&
                     rolesAutorizados.includes(perfil.rolNombre);
 
-              // Mi cuenta siempre estará disponible para usuarios autenticados.
-mostrar(accountLink, true);
-
-// El panel es un acceso adicional.
-mostrar(panelLink, tienePermiso);
+                mostrar(accountLink, true);
+                mostrar(panelLink, tienePermiso);
 
             } catch (error) {
 
@@ -203,15 +232,20 @@ mostrar(panelLink, tienePermiso);
                     error
                 );
 
-                // Ante un error, no mostrar acceso al panel.
                 mostrar(guestLinks, false);
                 mostrar(accountLink, true);
                 mostrar(panelLink, false);
             }
         }
 
-        // Comprobar estado inicial.
+        // Cargar datos iniciales.
         actualizarEstado();
+        actualizarContadorCesta();
+
+        // Escuchar cambios del carrito.
+        document.addEventListener("carrito:actualizado", event => {
+            actualizarContadorCesta(event.detail?.carrito ?? null);
+        });
 
         // Escuchar cambios de autenticación.
         import("../config/supabase.js")
@@ -219,21 +253,19 @@ mostrar(panelLink, tienePermiso);
 
                 supabase.auth.onAuthStateChange((event, session) => {
 
-                    // No consultar datos si la sesión se cerró.
                     if (!session) {
                         mostrar(guestLinks, true);
                         mostrar(accountLink, false);
                         mostrar(panelLink, false);
+                        cartCountBadge.textContent = "0";
                         return;
                     }
 
-                    // Esperar a que termine el callback de Auth.
                     setTimeout(() => {
                         actualizarEstado();
+                        actualizarContadorCesta();
                     }, 0);
-
                 });
-
             })
             .catch(error => {
                 console.error(
@@ -250,3 +282,4 @@ mostrar(panelLink, tienePermiso);
     }
 
 })();
+
