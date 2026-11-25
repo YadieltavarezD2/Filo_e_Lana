@@ -16,6 +16,17 @@ export class CategoriaService {
         return data.map(c => new Categoria(c));
     }
 
+    static async obtenerTodasLasCategorias() {
+        const { data, error } = await supabase
+            .from('categorias')
+            .select('*')
+            .order('nombre');
+
+        if (error) throw error;
+
+        return data.map(c => new Categoria(c));
+    }
+
     static async obtenerCategoria(id) {
         const { data, error } = await supabase
             .from('categorias')

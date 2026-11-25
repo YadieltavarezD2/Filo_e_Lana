@@ -141,17 +141,42 @@ function mountAdminLayout() {
 
             </main>
         </div>
-
-        <div class="modal-backdrop" id="modalBackdrop" role="presentation">
-            <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-
-                <div class="modal-head">
-                    <h2 id="modalTitle">Formulario</h2>
-                    <button class="close" data-action="close-modal" aria-label="Cerrar">×</button>
-                </div>
-
-                <div id="modalContent"></div>
-
+        <div class="side-label" data-nav-label="navGeneral" style="display:none">General</div>
+        <nav class="nav" id="navGeneral" style="display:none">
+          <button data-page="dashboard"><span class="ico">⌂</span>Resumen general</button>
+          <button data-page="productos"><span class="ico">▦</span>Productos</button>
+          <button data-page="categorias"><span class="ico">▤</span>Categorías</button>
+          <button data-page="inventario"><span class="ico">▧</span>Inventario <span class="count" id="lowCount">0</span></button>
+          <button data-page="movimientos"><span class="ico">⇄</span>Movimientos</button>
+          <button data-page="pedidos"><span class="ico">▣</span>Pedidos</button>
+          <button data-page="reportes"><span class="ico">▥</span>Reportes</button>
+        </nav>
+        <div class="side-label" data-nav-label="navAdmin" style="display:none">Administración</div>
+        <nav class="nav" id="navAdmin" style="display:none">
+          <button data-page="usuarios"><span class="ico">♙</span>Usuarios</button>
+          <button data-page="perfiles"><span class="ico">♔</span>Perfiles</button>
+          <button data-page="respaldos"><span class="ico">⛁</span>Copias de seguridad</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="profile-mini">
+            <div class="avatar" id="sideAvatar">FL</div>
+            <div><strong id="sideName">—</strong><small id="sideRole">—</small></div>
+          </div>
+        </div>
+      </aside>
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Cerrar menú" hidden></button>
+      <main class="main">
+        <header class="topbar">
+          <div style="display:flex;align-items:center;gap:13px">
+            <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
+              <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div class="crumb">FiloConnect <span style="padding:0 6px;color:#aab7c2">/</span> <b id="crumb">Resumen general</b></div>
+          </div>
+          <div class="top-actions">
+            <button class="btn btn-light btn-sm" data-action="logout" type="button">Cerrar sesión</button>
+            <div class="top-user"><div class="avatar" id="topAvatar">FL</div>
+              <div class="user-text"><strong id="topName">—</strong><small id="topRole">—</small></div>
             </div>
         </div>
 
