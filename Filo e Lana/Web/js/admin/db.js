@@ -306,8 +306,32 @@ export const panelDB = {
     },
 
     // ----- Pedidos -----
-    async setOrderStatus(id, status) {
-        ok(await supabase.from('pedidos').update({ estado: status, actualizado_en: new Date().toISOString() }).eq('id', id));
+    // Cambia el estado del pedido. El stock lo mueve la BASE DE DATOS (trigger trg_pedido_mueve_stock):
+    //  - a ENTREGADO: descuenta y registra SALIDA (una sola vez por pedido).
+    //  - de ENTREGADO a otro estado: devuelve el stock con una ENTRADA.
+    // Aquí solo se revisa el stock antes, para mostrar un mensaje claro.
+    async setOrderStatus(order, status) {
+        if (status === 'ENTREGADO' && order.status !== 'ENTREGADO') {
+            const need = new Map(), names = new Map();
+            order.items.forEach(i => {
+                if (!i.variantId) return;
+                need.set(i.variantId, (need.get(i.variantId) || 0) + Number(i.qty));
+                names.set(i.variantId, [i.name, i.color, i.presentation || i.size].filter(Boolean).join(' · '));
+            });
+            if (need.size) {
+                const stocks = ok(await supabase.from('variantes_producto').select('id, stock').in('id', [...need.keys()]));
+                const faltan = [...need].filter(([id, q]) => (stocks.find(s => s.id === id)?.stock ?? 0) < q);
+                if (faltan.length) {
+                    throw new Error('Stock insuficiente para entregar: ' + faltan.map(([id, q]) =>
+                        `${names.get(id)} (pide ${q}, hay ${stocks.find(s => s.id === id)?.stock ?? 0})`).join('; '));
+                }
+            }
+        }
+        ok(await supabase.from('pedidos').update({ estado: status, actualizado_en: new Date().toISOString() }).eq('id', order.id));
+        return {
+            descontado: status === 'ENTREGADO' && order.status !== 'ENTREGADO',
+            devuelto: order.status === 'ENTREGADO' && status !== 'ENTREGADO'
+        };
     },
 
     // ----- Clientes (tabla usuarios) -----
