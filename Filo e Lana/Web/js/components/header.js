@@ -246,7 +246,7 @@ async function actualizarEstado() {
 
         // Escuchar cambios del carrito.
         document.addEventListener("carrito:actualizado", event => {
-            actualizarContadorCesta(event.detail?.carrito ?? null);
+            actualizarContadorCesta(event.detail?.carrito);
         });
 
         // Escuchar cambios de autenticación.
