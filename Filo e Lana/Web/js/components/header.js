@@ -178,65 +178,67 @@
         }
 
         // Actualizar el encabezado según la sesión y el perfil.
-        async function actualizarEstado() {
+     
+async function actualizarEstado() {
 
-            try {
+    try {
 
-                const { AuthService } =
-                    await import("../services/auth-service.js");
+        const { AuthService } =
+            await import("../services/auth-service.js");
 
-                const { PerfilService } =
-                    await import("../services/perfil-service.js");
+        const { PerfilService } =
+            await import("../services/perfil-service.js");
 
-                const user = await AuthService.obtenerUsuarioActual();
+        const user = await AuthService.obtenerUsuarioActual();
 
-                if (!user) {
-                    mostrar(guestLinks, true);
-                    mostrar(accountLink, false);
-                    mostrar(panelLink, false);
-                    cartCountBadge.textContent = "0";
-                    return;
-                }
-
-                mostrar(guestLinks, false);
-
-                const perfil = await PerfilService.obtenerMiPerfil();
-
-                if (!perfil) {
-                    mostrar(accountLink, true);
-                    mostrar(panelLink, false);
-                    return;
-                }
-
-                const perfilActivo = perfil.estado === true;
-                const rolActivo = perfil.rolEstado === true;
-
-                const rolesAutorizados = [
-                    "Administrador",
-                    "Inventario",
-                    "Ventas"
-                ];
-
-                const tienePermiso =
-                    perfilActivo &&
-                    rolActivo &&
-                    rolesAutorizados.includes(perfil.rolNombre);
-
-                mostrar(accountLink, true);
-                mostrar(panelLink, tienePermiso);
-
-            } catch (error) {
-
-                console.error(
-                    "Error al actualizar el estado del encabezado:",
-                    error
-                );
-
-                mostrar(guestLinks, false);
-                mostrar(accountLink, true);
-                mostrar(panelLink, false);
-            }
+        if (!user) {
+            mostrar(guestLinks, true);
+            mostrar(accountLink, false);
+            mostrar(panelLink, false);
+            cartCountBadge.textContent = "0";
+            return;
         }
+
+        mostrar(guestLinks, false);
+
+        const perfil = await PerfilService.obtenerMiPerfil();
+
+        if (!perfil) {
+            mostrar(accountLink, true);
+            mostrar(panelLink, false);
+            return;
+        }
+
+        const perfilActivo = perfil.estado === true;
+        const rolActivo = perfil.rolEstado === true;
+
+        const rolesAutorizados = [
+            "Administrador",
+            "Inventario",
+            "Ventas"
+        ];
+
+        const tienePermiso =
+            perfilActivo &&
+            rolActivo &&
+            rolesAutorizados.includes(perfil.rolNombre);
+
+        mostrar(accountLink, true);
+        mostrar(panelLink, tienePermiso);
+
+    } catch (error) {
+
+        console.error(
+            "Error al actualizar el estado del encabezado:",
+            error
+        );
+
+        mostrar(guestLinks, true);
+        mostrar(accountLink, false);
+        mostrar(panelLink, false);
+    }
+}
+
 
         // Cargar datos iniciales.
         actualizarEstado();
