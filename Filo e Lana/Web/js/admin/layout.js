@@ -21,7 +21,6 @@ function mountAdminLayout(){
           <button data-page="inventario"><span class="ico">▧</span>Inventario <span class="count" id="lowCount">0</span></button>
           <button data-page="movimientos"><span class="ico">⇄</span>Movimientos</button>
           <button data-page="pedidos"><span class="ico">▣</span>Pedidos</button>
-          <button data-page="reportes"><span class="ico">▥</span>Reportes</button>
         </nav>
         <div class="side-label" data-nav-label="navAdmin" style="display:none">Administración</div>
         <nav class="nav" id="navAdmin" style="display:none">
